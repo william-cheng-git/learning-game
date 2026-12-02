@@ -12,10 +12,10 @@ import {
   getStickerRewards,
   shuffleArray,
   generateQuestion,
-} from "../../shared/vocab.js";
+} from "../shared/vocab.js";
 
-import { unlockAudio, pop as playPopSound, hint as playHintSound, wrong as playWrongSound, correct as playCorrectSound } from "../../shared/kids-fx.js";
-import { loadBestChineseVoice, speakText } from "../../shared/speech.js";
+import { unlockAudio, pop as playPopSound, hint as playHintSound, wrong as playWrongSound, correct as playCorrectSound } from "../shared/kids-fx.js";
+import { loadBestChineseVoice, speakText } from "../shared/speech.js";
 
 let VOCABULARY_DATA = [];
 let CATEGORIES_DATA = [];
