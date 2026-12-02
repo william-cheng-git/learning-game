@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>繁體中文大聲讀出來！｜Kids Chinese Read-Aloud</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/shared-theme.css" />
+  <link rel="stylesheet" href="../../css/styles.css" />
+  <link rel="stylesheet" href="../../css/games/read-aloud.css" />
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <header class="bg-white/90 backdrop-blur-md border-b-4 border-emerald-300 px-6 py-4">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button id="homeBtn" class="text-3xl hover:scale-110 transition-transform" title="回到主選單">🐼</button>
+        <div>
+          <h1 class="tc-font text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 leading-none mb-0">
+            讀出來！
+          </h1>
+          <p class="tc-font text-sm text-slate-600 font-semibold mt-1">繁體字朗讀練習</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="bg-white/90 border-4 border-yellow-400 rounded-full px-3 py-1.5 flex items-center gap-1 shadow-sm">
+          <span class="text-xl">⭐</span>
+          <span id="scoreDisplay" class="tc-font font-extrabold text-lg text-amber-600">0</span>
+        </div>
+        <button id="speedToggleBtn" class="btn-3d bg-teal-100 border-4 border-teal-400 text-teal-800 rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1">
+          <span id="speedIcon">🐇</span><span class="tc-font" id="speedLabel">正常</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl mx-auto px-4 py-6">
+    <div class="mb-6 flex items-center justify-between">
+      <h2 class="tc-font text-xl sm:text-2xl font-black">第 <span id="roundDisplay">1</span> 題</h2>
+      <button id="menuBtn" class="text-sm text-slate-500 hover:text-slate-700">🏠 回主頁</button>
+    </div>
+
+    <!-- Character Display Card -->
+    <div class="w-full max-w-3xl bg-white/90 backdrop-blur-md border-4 border-emerald-400 rounded-[2rem] p-8 sm:p-12 shadow-xl flex flex-col items-center justify-center min-h-[400px]">
+      <div class="relative inline-block mb-8">
+        <span id="charDisplay" class="tc-font text-6xl sm:text-8xl font-black leading-none">貓</span>
+        <div id="charImage" class="absolute -inset-1 bg-white/80 border-4 border-emerald-300 rounded-full opacity-0 transition-opacity duration-300"></div>
+      </div>
+      <div id="meaningHint" class="tc-font text-xl sm:text-2xl font-bold text-emerald-700 mb-4">貓 - 小型寵物貓咪</div>
+    </div>
+
+    <!-- Audio Controls -->
+    <div class="w-full max-w-lg flex flex-wrap items-center justify-center gap-4 mb-8">
+      <button id="listenBtn"
+        class="btn-3d bg-gradient-to-b from-rose-400 to-pink-500 border-4 border-rose-700 text-white rounded-[2rem] px-8 py-4 sm:px-10 sm:py-5 flex items-center gap-4 shadow-lg"
+        title="聽標準發音">
+        <span class="text-4xl sm:text-5xl">🔊</span>
+        <div class="text-left">
+          <div class="tc-font text-xl sm:text-2xl font-black leading-none">聽標準發音</div>
+          <div class="text-xs font-bold text-pink-100 mt-1">按 R 鍵再聽</div>
+        </div>
+      </button>
+      <button id="recordBtn"
+        class="btn-3d bg-gradient-to-b from-amber-300 to-yellow-400 border-4 border-amber-600 text-amber-950 rounded-[2rem] px-8 py-4 sm:px-10 sm:py-5 flex items-center gap-4 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+        title="開始朗讀 (按 Space 鍵)">
+        <span id="recordIcon" class="text-4xl sm:text-5xl">🎤</span>
+        <div class="text-left">
+          <div id="recordText" class="tc-font text-xl sm:text-2xl font-black leading-none">讀出這個字</div>
+          <div class="text-xs font-bold text-amber-800 mt-1" id="recordSub">按 Space 鍵開始</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Pronunciation Result -->
+    <div id="resultBanner" class="hidden w-full max-w-lg flex flex-col items-center gap-4 mb-6 animate-pop-in">
+      <div id="resultIcon" class="text-6xl">🌟</div>
+      <div id="resultMessage" class="tc-font text-xl sm:text-2xl font-black text-center">太棒了！</div>
+      <div id="resultScore" class="tc-font text-lg sm:text-xl font-black text-emerald-600">評分：100%</div>
+      <button id="nextRoundBtn"
+        class="btn-3d bg-gradient-to-b from-emerald-400 to-green-500 border-4 border-green-700 text-white rounded-[2rem] px-6 py-3 text-lg sm:text-xl font-black flex items-center gap-2 shadow-lg"
+        title="下一題 (按 Enter)">
+        <span class="tc-font">下一題</span>
+        <span>➡️</span>
+      </button>
+    </div>
+
+    <!-- Speech Recognition Status -->
+    <div id="listeningBanner" class="hidden w-full max-w-lg flex items-center gap-3 px-4 py-3 rounded-[2rem] bg-amber-100 border-2 border-amber-300 text-amber-900 mb-6 animate-pulse">
+      <span class="text-2xl animate-bounce">🎤</span>
+      <span class="tc-font font-bold">請大聲讀出這個字...</span>
+    </div>
+
+    <!-- Unsupported Browser Notice -->
+    <div id="unsupportedNotice" class="hidden w-full max-w-lg bg-rose-100 border-4 border-rose-300 rounded-[2rem] px-6 py-4 mb-6">
+      <div class="tc-font text-rose-800 font-bold text-lg mb-2">⚠️ 瀏覽器不支援語音辨識</div>
+      <p class="tc-font text-rose-700 text-sm">您的瀏覽器不支援 Web Speech API。請嘗試使用 Chrome 或 Edge 瀏覽器以獲得完整體驗。</p>
+    </div>
+  </main>
+
+  <footer class="bg-slate-50 border-t-4 border-slate-200 py-4 text-center">
+    <p class="tc-font text-xs text-slate-400">
+      快樂學繁體字 · 朗讀練習 · 2026
+    </p>
+  </footer>
+
+  <script type="module" src="../../js/games/read-aloud.js"></script>
+</body>
+</html>
+
+</head>
+
+<html></html>

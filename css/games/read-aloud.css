@@ -1,0 +1,104 @@
+/* ==========================================================================
+   Read-Aloud Game - Game-Specific Styles
+   ========================================================================== */
+
+/* Character Image Container - circular frame around the emoji */
+#charImage {
+  width: 120px;
+  height: 120px;
+  sm:width: 140px;
+  sm:height: 140px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Character pop-in animation when a new word appears */
+@keyframes charPopIn {
+  0% { opacity: 0; transform: scale(0.3) rotate(-15deg); }
+  70% { opacity: 1; transform: scale(1.15) rotate(5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.char-pop-in {
+  animation: charPopIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Score circle */
+.score-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.25rem;
+  sm:font-size: 1.5rem;
+}
+
+/* Listening pulse animation */
+@keyframes listenPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+  70% { box-shadow: 0 0 0 20px rgba(255, 107, 107, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+}
+
+.listening-pulse {
+  animation: listenPulse 1.5s ease-in-out infinite;
+}
+
+/* Record button recording state */
+.record-btn-recording {
+  background: linear-gradient(180deg, #FF6B6B 0%, #FF4757 100%) !important;
+  border-color: #FF4757 !important;
+}
+
+.record-btn-recording #recordIcon {
+  animation: recordPulse 1s ease-in-out infinite;
+}
+
+@keyframes recordPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+/* Meaning hint fade */
+@keyframes meaningFade {
+  0% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.meaning-fade {
+  animation: meaningFade 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Result celebration */
+@keyframes resultCelebrate {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.result-celebrate {
+  animation: resultCelebrate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Confetti small for read-aloud */
+#confettiCanvasSmall {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* Mobile adjustments */
+@media (max-width: 640px) {
+  #charDisplay {
+    font-size: 4rem !important;
+  }
+  .score-circle {
+    width: 48px;
+    height: 48px;
+    font-size: 1rem;
+  }
+}
+

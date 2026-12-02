@@ -1,0 +1,84 @@
+{
+  "categories": [
+    {
+      "id": "all",
+      "label": "全部詞彙",
+      "emoji": "🌈",
+      "color": "from-pink-100 to-purple-100 border-purple-400 text-purple-900"
+    },
+    {
+      "id": "animals",
+      "label": "可愛動物",
+      "emoji": "🦁",
+      "color": "from-amber-100 to-orange-100 border-orange-400 text-orange-900"
+    },
+    {
+      "id": "food",
+      "label": "美味食物",
+      "emoji": "🍎",
+      "color": "from-rose-100 to-red-100 border-rose-400 text-rose-900"
+    },
+    {
+      "id": "nature",
+      "label": "大自然",
+      "emoji": "☀️",
+      "color": "from-sky-100 to-cyan-100 border-sky-400 text-sky-900"
+    },
+    {
+      "id": "everyday",
+      "label": "日常生活",
+      "emoji": "🚀",
+      "color": "from-emerald-100 to-teal-100 border-emerald-400 text-emerald-900"
+    }
+  ],
+  "rewards": [
+    "🦄", "🦖", "🚀", "👑", "🏆", "🌈", "🐉", "🐬", "🎨", "🌟"
+  ],
+  "vocabulary": [
+    { "id": 1, "word": "貓", "emoji": "🐱", "category": "animals" },
+    { "id": 2, "word": "狗", "emoji": "🐶", "category": "animals" },
+    { "id": 3, "word": "魚", "emoji": "🐟", "category": "animals" },
+    { "id": 4, "word": "鳥", "emoji": "🐦", "category": "animals" },
+    { "id": 5, "word": "大象", "emoji": "🐘", "category": "animals" },
+    { "id": 6, "word": "兔子", "emoji": "🐰", "category": "animals" },
+    { "id": 7, "word": "蝴蝶", "emoji": "🦋", "category": "animals" },
+    { "id": 8, "word": "獅子", "emoji": "🦁", "category": "animals" },
+    { "id": 9, "word": "猴子", "emoji": "🐵", "category": "animals" },
+    { "id": 10, "word": "熊貓", "emoji": "🐼", "category": "animals" },
+    { "id": 11, "word": "烏龜", "emoji": "🐢", "category": "animals" },
+    { "id": 12, "word": "青蛙", "emoji": "🐸", "category": "animals" },
+    { "id": 13, "word": "蘋果", "emoji": "🍎", "category": "food" },
+    { "id": 14, "word": "香蕉", "emoji": "🍌", "category": "food" },
+    { "id": 15, "word": "西瓜", "emoji": "🍉", "category": "food" },
+    { "id": 16, "word": "草莓", "emoji": "🍓", "category": "food" },
+    { "id": 17, "word": "牛奶", "emoji": "🥛", "category": "food" },
+    { "id": 18, "word": "麵包", "emoji": "🍞", "category": "food" },
+    { "id": 19, "word": "雞蛋", "emoji": "🥚", "category": "food" },
+    { "id": 20, "word": "蛋糕", "emoji": "🎂", "category": "food" },
+    { "id": 21, "word": "冰淇淋", "emoji": "🍦", "category": "food" },
+    { "id": 22, "word": "葡萄", "emoji": "🍇", "category": "food" },
+    { "id": 23, "word": "橘子", "emoji": "🍊", "category": "food" },
+    { "id": 24, "word": "太陽", "emoji": "☀️", "category": "nature" },
+    { "id": 25, "word": "月亮", "emoji": "🌙", "category": "nature" },
+    { "id": 26, "word": "星星", "emoji": "⭐", "category": "nature" },
+    { "id": 27, "word": "水", "emoji": "💧", "category": "nature" },
+    { "id": 28, "word": "火", "emoji": "🔥", "category": "nature" },
+    { "id": 29, "word": "樹", "emoji": "🌳", "category": "nature" },
+    { "id": 30, "word": "花", "emoji": "🌸", "category": "nature" },
+    { "id": 31, "word": "雲", "emoji": "☁️", "category": "nature" },
+    { "id": 32, "word": "雨", "emoji": "🌧️", "category": "nature" },
+    { "id": 33, "word": "山", "emoji": "⛰️", "category": "nature" },
+    { "id": 34, "word": "彩虹", "emoji": "🌈", "category": "nature" },
+    { "id": 35, "word": "車", "emoji": "🚗", "category": "everyday" },
+    { "id": 36, "word": "飛機", "emoji": "✈️", "category": "everyday" },
+    { "id": 37, "word": "船", "emoji": "⛵", "category": "everyday" },
+    { "id": 38, "word": "房子", "emoji": "🏠", "category": "everyday" },
+    { "id": 39, "word": "書", "emoji": "📖", "category": "everyday" },
+    { "id": 40, "word": "愛心", "emoji": "❤️", "category": "everyday" },
+    { "id": 41, "word": "快樂", "emoji": "😄", "category": "everyday" },
+    { "id": 42, "word": "時鐘", "emoji": "⏰", "category": "everyday" },
+    { "id": 43, "word": "雨傘", "emoji": "☂️", "category": "everyday" },
+    { "id": 44, "word": "氣球", "emoji": "🎈", "category": "everyday" },
+    { "id": 45, "word": "火箭", "emoji": "🚀", "category": "everyday" }
+  ]
+}

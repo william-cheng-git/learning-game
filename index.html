@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>快樂學繁體字 - 兒童繁體字學習平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/shared-theme.css" />
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <header class="bg-white/90 backdrop-blur-md border-b-4 border-pink-300 px-6 py-4">
+    <div class="max-w-5xl mx-auto flex items-center gap-4">
+      <span class="text-4xl">🐼</span>
+      <div>
+        <h1 class="tc-font text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 leading-none mb-0">
+          快樂學繁體字
+        </h1>
+        <p class="tc-font text-sm text-slate-600 font-semibold mt-1">兒童繁體字學習平台</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl mx-auto px-4 py-6">
+    <div class="mb-8 text-center">
+      <h2 class="tc-font text-2xl sm:text-3xl font-black mb-4">選擇遊戲</h2>
+      <p class="tc-font text-slate-600 text-lg">點擊下方圖標開始遊戲，每個遊戲都有獨特的學習體驗！</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Game Card: Identify Character -->
+      <a href="games/identify/index.html" class="group block bg-white/90 backdrop-blur-sm border-4 border-pink-200 rounded-[2rem] p-6 hover:border-pink-400 hover:shadow-xl transition-all duration-200 flex flex-col items-center text-center">
+        <div class="text-6xl sm:text-7xl mb-4 group-hover:scale-110 transition-transform duration-200">👂</div>
+        <h3 class="tc-font text-xl sm:text-2xl font-black mb-2">聽聲音，找繁體字</h3>
+        <p class="tc-font text-slate-600 text-sm sm:text-base leading-relaxed">
+          聽聽標準發音，從 5 張選項卡片中選出正確的繁體字。支援兩級提示與鍵盤操作。
+        </p>
+        <div class="mt-4 inline-flex items-center gap-2 text-xs font-bold text-pink-600 bg-pink-50 px-3 py-1 rounded-full">
+          <span>🎯 認字識字</span>
+          <span class="w-1 h-1 bg-pink-400 rounded-full"></span>
+          <span>🔊 語音辨識</span>
+        </div>
+      </a>
+
+      <!-- Game Card: Read Aloud -->
+      <a href="games/read-aloud/index.html" class="group block bg-white/90 backdrop-blur-sm border-4 border-emerald-200 rounded-[2rem] p-6 hover:border-emerald-400 hover:shadow-xl transition-all duration-200 flex flex-col items-center text-center">
+        <div class="text-6xl sm:text-7xl mb-4 group-hover:scale-110 transition-transform duration-200">📢</div>
+        <h3 class="tc-font text-xl sm:text-2xl font-black mb-2">讀出來！朗讀練習</h3>
+        <p class="tc-font text-slate-600 text-sm sm:text-base leading-relaxed">
+          看看圖片與漢字，大聲讀出來！系統會聆聽你的發音並給予鼓勵性評分。
+        </p>
+        <div class="mt-4 inline-flex items-center gap-2 text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+          <span>🗣️ 發音練習</span>
+          <span class="w-1 h-1 bg-emerald-400 rounded-full"></span>
+          <span>📊 即時評分</span>
+        </div>
+      </a>
+
+      <!-- Coming Soon Card -->
+      <div class="group block bg-slate-100 border-4 border-slate-300 rounded-[2rem] p-6 flex flex-col items-center text-center opacity-75">
+        <div class="text-6xl sm:text-7xl mb-4">🏆</div>
+        <h3 class="tc-font text-xl sm:text-2xl font-black mb-2 text-slate-400">成就系統</h3>
+        <p class="tc-font text-slate-400 text-sm sm:text-base leading-relaxed">
+          收集獎章，解鎖成就，記錄你的學習進度！即將推出。
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-8 border-t-2 border-slate-200 text-center">
+      <p class="tc-font text-sm text-slate-500">
+        適合 6-9 歲兒童 · 無廣告 · 離線友善 · 鍵盤友善
+      </p>
+    </div>
+  </main>
+
+  <footer class="bg-slate-50 border-t-4 border-slate-200 py-4 text-center">
+    <p class="tc-font text-xs text-slate-400">
+      快樂學繁體字 · 兒童繁體字學習平台 · 2026
+    </p>
+  </footer>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>快樂學繁體字 - 兒童聽音識字遊戲</title>
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts Noto Sans TC for crisp Traditional Chinese characters -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 relative">
+
+  <!-- Decorative Floating Background Bubbles -->
+  <div class="bg-bubble bg-pink-300 w-48 h-48 -top-10 -left-10" style="animation-delay: 0s;"></div>
+  <div class="bg-bubble bg-sky-300 w-64 h-64 top-1/4 -right-16" style="animation-delay: 2s;"></div>
+  <div class="bg-bubble bg-amber-200 w-56 h-56 bottom-10 left-10" style="animation-delay: 4s;"></div>
+  <div class="bg-bubble bg-emerald-200 w-40 h-40 bottom-1/3 right-1/4" style="animation-delay: 1.5s;"></div>
+
+  <!-- Celebratory Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="relative z-10 w-full max-w-5xl mx-auto px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <!-- Brand / Home Button -->
+    <button id="homeBtn" title="回到主選單 (Home)"
+      class="btn-3d bg-white/95 hover:bg-white border-4 border-amber-400 rounded-full px-4 py-2 flex items-center gap-2 font-bold text-amber-700 shadow-md">
+      <span class="text-2xl">🐼</span>
+      <span class="tc-font text-base sm:text-lg tracking-wide">快樂學繁體字</span>
+    </button>
+
+    <!-- Score, Streak & Speech Speed Controls -->
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <!-- Star Score Counter -->
+      <div class="bg-white/95 border-4 border-yellow-400 rounded-full px-3.5 py-1.5 flex items-center gap-1.5 shadow-sm">
+        <span class="text-xl sm:text-2xl">⭐</span>
+        <span id="scoreDisplay" class="font-extrabold text-lg sm:text-xl text-amber-600">0</span>
+      </div>
+
+      <!-- Streak Counter -->
+      <div class="bg-white/95 border-4 border-orange-400 rounded-full px-3.5 py-1.5 flex items-center gap-1.5 shadow-sm" title="連續答對次數">
+        <span class="text-xl sm:text-2xl">🔥</span>
+        <span id="streakDisplay" class="font-extrabold text-lg sm:text-xl text-orange-600">0</span>
+      </div>
+
+      <!-- Speech Speed Toggle -->
+      <button id="speedToggleBtn"
+        class="btn-3d bg-teal-100 border-4 border-teal-400 text-teal-800 rounded-full px-3 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5"
+        title="切換語音速度">
+        <span id="speedIcon">🐇</span>
+        <span id="speedLabel" class="tc-font">正常</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 py-2 flex flex-col items-center justify-center">
+
+    <!-- ==================== 1. WELCOME / MENU SCREEN ==================== -->
+    <section id="welcomeScreen" class="w-full max-w-2xl bg-white/95 backdrop-blur-md border-4 border-pink-400 rounded-[2rem] p-6 sm:p-8 shadow-2xl text-center animate-pop-in">
+      <div class="flex justify-center items-center gap-3 text-5xl sm:text-6xl mb-3">
+        <span class="animate-bounce" style="animation-delay: 0s;">🦁</span>
+        <span class="animate-bounce" style="animation-delay: 0.15s;">🍎</span>
+        <span class="animate-bounce" style="animation-delay: 0.3s;">🚀</span>
+      </div>
+
+      <h1 class="tc-font text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 mb-2 leading-tight">
+        聽聲音，找繁體字！
+      </h1>
+      <p class="tc-font text-slate-600 text-base sm:text-lg font-medium mb-6">
+        仔細聽唸出哪個詞語，從 5 張卡片中找出正確的繁體字吧！
+      </p>
+
+      <!-- Category Selection Grid -->
+      <div class="mb-6 text-left">
+        <p class="tc-font text-sm font-bold text-slate-500 uppercase tracking-wider mb-2.5 text-center">
+          選擇學習主題 (Choose a Topic)
+        </p>
+        <div id="categoryButtons" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Start Game Button -->
+      <button id="startGameBtn"
+        class="btn-3d w-full sm:w-auto bg-gradient-to-b from-emerald-400 to-green-500 border-4 border-green-700 text-white rounded-3xl px-10 py-4 text-2xl sm:text-3xl font-black tracking-wider shadow-lg flex items-center justify-center gap-3 mx-auto">
+        <span>🎮</span>
+        <span class="tc-font">開始遊戲！</span>
+      </button>
+
+      <!-- Keyboard Shortcuts Helper Pill -->
+      <div class="mt-6 pt-4 border-t-2 border-dashed border-slate-200 flex flex-wrap justify-center gap-2 text-xs text-slate-500 font-semibold">
+        <span class="bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-300">⌨️ 方向鍵 <kbd class="font-bold text-slate-700">←</kbd><kbd class="font-bold text-slate-700">→</kbd> 移動 + <kbd class="font-bold text-slate-700">Enter</kbd> 確認</span>
+        <span class="bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-300"><kbd class="font-bold text-slate-700">R</kbd> 再聽一次</span>
+        <span class="bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-300"><kbd class="font-bold text-slate-700">H</kbd> 兩段提示</span>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ACTIVE GAMEPLAY SCREEN ==================== -->
+    <section id="gameScreen" class="hidden w-full flex flex-col items-center gap-4 sm:gap-5">
+
+      <!-- Sticker / Trophy Progress Shelf -->
+      <div class="w-full max-w-3xl bg-white/90 border-4 border-purple-300 rounded-2xl px-4 py-2 flex items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="tc-font text-xs sm:text-sm font-bold text-purple-700 whitespace-nowrap">獎章收集盒：</span>
+          <div id="stickerShelf" class="flex items-center gap-1.5 flex-wrap">
+            <!-- Earned stickers appear here every 3 correct answers -->
+            <span class="text-slate-300 text-lg" title="答對3題解鎖第一個獎章">⚪</span>
+            <span class="text-slate-300 text-lg">⚪</span>
+            <span class="text-slate-300 text-lg">⚪</span>
+            <span class="text-slate-300 text-lg">⚪</span>
+            <span class="text-slate-300 text-lg">⚪</span>
+          </div>
+        </div>
+        <div id="categoryBadge" class="tc-font text-xs font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded-full border border-purple-300">
+          🌈 全部詞彙
+        </div>
+      </div>
+
+      <!-- Audio Prompt & 2-Level Emoji Hint Stage -->
+      <div class="w-full max-w-3xl bg-white/95 backdrop-blur-md border-4 border-sky-400 rounded-[2rem] p-4 sm:p-6 shadow-xl flex flex-col items-center relative">
+
+        <!-- Top Prompt Instruction & Feedback Banner -->
+        <div id="feedbackBanner" class="tc-font text-lg sm:text-2xl font-black text-sky-700 mb-3 text-center min-h-[2rem] flex items-center justify-center gap-2">
+          <span>👂 請聽聲音，選出正確的繁體字！</span>
+        </div>
+
+        <!-- Central Interactive Row: Big Speaker Button + Progressive Emoji Hint Controls -->
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 my-1">
+
+          <!-- Big Listen / Replay Speaker Button -->
+          <button id="speakBtn"
+            class="btn-3d bg-gradient-to-b from-rose-400 to-pink-500 border-4 border-rose-700 text-white rounded-3xl px-6 py-4 sm:px-8 sm:py-5 flex items-center gap-3 shadow-lg"
+            title="再聽一次 (按 R 鍵)">
+            <span id="speakerEmoji" class="text-4xl sm:text-5xl">🔊</span>
+            <div class="text-left">
+              <div class="tc-font text-xl sm:text-2xl font-black leading-none">聽聲音</div>
+              <div class="text-xs font-bold text-pink-100 mt-1">按 R 鍵再聽一次</div>
+            </div>
+          </button>
+
+          <!-- Progressive 2-Level Emoji Hint Box -->
+          <div id="hintContainer" class="flex flex-wrap items-center justify-center gap-3">
+            <!-- Level 1 Revealed Emoji Representation (Appears next to prompt when Hint Level >= 1 or word is solved) -->
+            <div id="revealedHintBox" class="hidden bg-amber-50 border-4 border-amber-400 rounded-3xl px-5 py-2.5 sm:px-6 sm:py-3 flex items-center gap-3 shadow-inner animate-pop-in">
+              <span id="hintEmojiDisplay" class="text-5xl sm:text-6xl leading-none select-none">🐱</span>
+              <div id="solvedWordInfo" class="hidden text-left">
+                <div id="solvedWordText" class="tc-font text-2xl sm:text-3xl font-black text-emerald-700">貓</div>
+                <div class="tc-font text-xs sm:text-sm font-bold text-emerald-600">答對了！</div>
+              </div>
+            </div>
+
+            <!-- Progressive Hint Action Button (Level 1 -> Level 2 -> All Hints Shown) -->
+            <button id="hintBtn"
+              class="btn-3d bg-gradient-to-b from-amber-300 to-yellow-400 border-4 border-amber-600 text-amber-950 rounded-3xl px-5 py-4 sm:px-6 sm:py-5 flex items-center gap-2.5 shadow-lg"
+              title="顯示圖案提示 (按 H 鍵)">
+              <span id="hintBtnIcon" class="text-3xl sm:text-4xl">💡</span>
+              <div class="text-left">
+                <div id="hintBtnTitle" class="tc-font text-lg sm:text-xl font-black leading-none">提示 1：顯示題目圖案</div>
+                <div id="hintBtnSub" class="text-xs font-bold text-amber-800 mt-1">按 H 鍵看提示</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Next Question Button (Appears after answering correctly) -->
+        <div id="nextActionRow" class="hidden mt-4 w-full flex justify-center animate-pop-in">
+          <button id="nextBtn"
+            class="btn-3d bg-gradient-to-b from-emerald-400 to-green-500 border-4 border-green-700 text-white rounded-2xl px-8 py-3 text-xl sm:text-2xl font-black flex items-center gap-2 shadow-lg">
+            <span class="tc-font">下一題</span>
+            <span>➡️</span>
+            <span class="text-xs bg-green-700/60 px-2 py-0.5 rounded-md font-bold ml-1">Enter</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Choice Cards Grid -->
+      <div id="choicesGrid" class="w-full max-w-4xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 px-1">
+        <!-- 5 Choice Cards dynamically generated here -->
+      </div>
+
+      <!-- Keyboard Shortcut Footer Reminder -->
+      <div class="text-center text-xs sm:text-sm font-bold text-slate-600/90 bg-white/70 px-4 py-1.5 rounded-full border border-white">
+        💡 小幫手：方向鍵 <span class="text-indigo-700 font-black">← → ↑ ↓</span> 選卡片 + <span class="text-indigo-700 font-black">Enter</span> 確認 ｜ <span class="text-pink-700 font-black">R</span> 重聽 ｜ <span class="text-amber-700 font-black">H</span> 提示 (1/2)
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast / Status Notification Box (Replaces any browser alert) -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toastMessage" class="tc-font bg-slate-900/90 text-white font-bold px-5 py-2.5 rounded-full shadow-xl text-sm sm:text-base flex items-center gap-2">
+    </div>
+  </div>
+
+  <script type="module" src="./js/game.js"></script>
+</body>
+</html>
