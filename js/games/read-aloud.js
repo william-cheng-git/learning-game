@@ -11,10 +11,10 @@ import {
   getVocabulary,
   getStickerRewards,
   shuffleArray,
-} from "../../shared/vocab.js";
+} from "../shared/vocab.js";
 
-import { unlockAudio, pop as playPopSound, wrong as playWrongSound, correct as playCorrectSound } from "../../shared/kids-fx.js";
-import { loadBestChineseVoice, speakText } from "../../shared/speech.js";
+import { unlockAudio, pop as playPopSound, wrong as playWrongSound, correct as playCorrectSound } from "../shared/kids-fx.js";
+import { loadBestChineseVoice, speakText } from "../shared/speech.js";
 
 /**
  * =========================================================================
