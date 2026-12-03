@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crystal Bot: Laser Logic Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sky: #e0f2fe;
+      --card-bg: #ffffff;
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    body {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      background: radial-gradient(circle at top, #bae6fd 0%, #e0f2fe 45%, #dbeafe 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+    .game-btn {
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease;
+    }
+    .game-btn:active {
+      transform: translateY(3px) scale(0.97);
+    }
+    .key-badge {
+      font-family: 'Nunito', monospace;
+      font-weight: 900;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-anim {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen p-2 sm:p-4">
+
+  <!-- TOP HEADER BAR -->
+  <header class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-lg border-4 border-sky-300 px-3 py-2 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+    <!-- Brand & Title -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md border-2 border-white text-2xl sm:text-3xl float-anim">
+        🤖
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-2xl font-bold text-slate-800 leading-tight tracking-tight">
+          Crystal Bot <span class="text-sky-600">Laser Logic</span>
+        </h1>
+        <p id="stage-subtitle" class="text-xs sm:text-sm font-semibold text-slate-500">
+          Push crates &amp; bounce lasers to reach the Crystal!
+        </p>
+      </div>
+    </div>
+
+    <!-- Level, Stars & Adaptive Skill Meter -->
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <!-- Level Badge -->
+      <div class="flex items-center gap-1.5 bg-indigo-100 border-2 border-indigo-300 px-3 py-1.5 rounded-2xl">
+        <span class="text-lg">🚀</span>
+        <div>
+          <div class="text-[10px] uppercase font-extrabold text-indigo-500 leading-none">Level</div>
+          <div id="ui-level" class="text-base sm:text-lg font-black text-indigo-900 leading-tight">1</div>
+        </div>
+      </div>
+
+      <!-- Adaptive Brain Power Meter -->
+      <div class="flex items-center gap-2 bg-emerald-50 border-2 border-emerald-300 px-3 py-1.5 rounded-2xl" title="Adapts puzzle challenge automatically as you play!">
+        <span class="text-lg">🧠</span>
+        <div>
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] uppercase font-extrabold text-emerald-600 leading-none">Brain Power</span>
+            <span id="ui-tier-label" class="text-[10px] font-black bg-emerald-500 text-white px-1.5 py-0.2 rounded-full">Starter</span>
+          </div>
+          <div class="w-20 sm:w-24 h-2.5 bg-emerald-200 rounded-full overflow-hidden mt-1 border border-emerald-300">
+            <div id="ui-skill-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500" style="width: 25%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Moves / Par Counter -->
+      <div class="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-2xl">
+        <span class="text-lg">⚡</span>
+        <div>
+          <div class="text-[10px] uppercase font-extrabold text-amber-600 leading-none">Steps / Goal</div>
+          <div class="text-base sm:text-lg font-black text-amber-900 leading-tight">
+            <span id="ui-moves">0</span><span class="text-amber-500 text-sm"> / <span id="ui-par">4</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sound Toggle -->
+      <button id="btn-sound" class="game-btn w-11 h-11 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 flex items-center justify-center text-xl shadow-sm" title="Toggle Sound">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN PLAY AREA -->
+  <main class="w-full max-w-5xl flex-1 flex flex-col lg:flex-row items-center justify-center gap-3 sm:gap-5 my-2 sm:my-3">
+
+    <!-- LEFT / CENTER: GAME BOARD CONTAINER -->
+    <div class="relative flex flex-col items-center justify-center w-full lg:w-auto flex-1 max-w-[540px]">
+      <!-- Top Helper Banner (Hint / Status Message) -->
+      <div id="status-banner" class="w-full mb-2 px-4 py-2 rounded-2xl bg-white/90 border-2 border-sky-200 shadow-sm flex items-center justify-between gap-2 text-sm sm:text-base font-bold text-slate-700">
+        <div class="flex items-center gap-2">
+          <span id="status-icon" class="text-xl">💡</span>
+          <span id="status-text">Use Arrow Keys to turn &amp; move, Space to shoot laser!</span>
+        </div>
+        <!-- Aim Laser Sightline Toggle -->
+        <button id="btn-aim-helper" class="game-btn shrink-0 px-2.5 py-1 rounded-xl text-xs font-extrabold border-2 bg-cyan-500 text-white border-cyan-600 shadow-sm flex items-center gap-1" title="Show dotted laser aim line">
+          <span>👁️ Aim Line:</span>
+          <span id="aim-state-text">ON</span>
+        </button>
+      </div>
+
+      <!-- Canvas Frame -->
+      <div id="canvas-wrapper" class="relative w-full aspect-square bg-slate-900 rounded-3xl p-2 sm:p-3 shadow-2xl border-4 border-sky-400">
+        <canvas id="gameCanvas" class="rounded-2xl"></canvas>
+
+        <!-- VICTORY CELEBRATION OVERLAY -->
+        <div id="victory-overlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm rounded-3xl flex items-center justify-center p-4 z-20">
+          <div class="bg-white rounded-3xl border-4 border-amber-400 p-5 sm:p-7 max-w-sm w-full text-center shadow-2xl pop-in">
+            <div class="text-5xl sm:text-6xl mb-2">🏆✨</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-1">Awesome Job!</h2>
+            <p id="victory-msg" class="text-slate-600 font-bold text-sm sm:text-base mb-3">
+              You powered up the Crystal!
+            </p>
+            <!-- Stars Earned -->
+            <div id="victory-stars" class="flex justify-center gap-2 text-4xl mb-4">
+              ⭐⭐⭐
+            </div>
+            <div class="bg-sky-50 rounded-2xl p-3 border-2 border-sky-200 mb-5 flex justify-around text-sm font-bold">
+              <div>
+                <div class="text-slate-400 text-xs uppercase">Your Steps</div>
+                <div id="vic-moves" class="text-xl font-black text-sky-700">5</div>
+              </div>
+              <div class="w-0.5 bg-sky-200"></div>
+              <div>
+                <div class="text-slate-400 text-xs uppercase">Target Steps</div>
+                <div id="vic-par" class="text-xl font-black text-emerald-600">5</div>
+              </div>
+            </div>
+            <button id="btn-next-level" class="game-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-green-500 hover:from-emerald-500 hover:to-green-600 text-white font-black text-lg sm:text-xl shadow-lg border-b-4 border-green-700 flex items-center justify-center gap-2">
+              <span>Next Puzzle!</span>
+              <span class="key-badge bg-white/25 text-xs px-2 py-0.5 rounded-lg">ENTER</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: KID-FRIENDLY CONTROLS & VISUAL LEGEND -->
+    <div class="w-full lg:w-80 flex flex-col gap-3">
+
+      <!-- D-PAD + FIRE LASER CONTROLLER -->
+      <div class="bg-white/95 rounded-3xl border-4 border-sky-300 p-3.5 sm:p-4 shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-black uppercase tracking-wider text-slate-400">Controls</span>
+          <button id="btn-move-mode" class="text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1 rounded-xl border border-slate-300" title="Switch between Turn-then-Move and Instant-Move">
+            Mode: <span id="move-mode-label" class="text-sky-600">Turn &amp; Go</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <!-- Directional Pad -->
+          <div class="grid grid-cols-3 gap-1.5 w-36 h-36 sm:w-40 sm:h-40 shrink-0">
+            <div></div>
+            <button data-dir="0" class="dir-btn game-btn bg-sky-500 hover:bg-sky-400 text-white rounded-2xl border-b-4 border-sky-700 flex flex-col items-center justify-center shadow">
+              <span class="text-xl sm:text-2xl leading-none">▲</span>
+              <span class="text-[10px] font-black opacity-80">W / ↑</span>
+            </button>
+            <div></div>
+
+            <button data-dir="3" class="dir-btn game-btn bg-sky-500 hover:bg-sky-400 text-white rounded-2xl border-b-4 border-sky-700 flex flex-col items-center justify-center shadow">
+              <span class="text-xl sm:text-2xl leading-none">◀</span>
+              <span class="text-[10px] font-black opacity-80">A / ←</span>
+            </button>
+            <div class="bg-sky-100 rounded-2xl flex items-center justify-center text-xl border-2 border-sky-200">
+              🤖
+            </div>
+            <button data-dir="1" class="dir-btn game-btn bg-sky-500 hover:bg-sky-400 text-white rounded-2xl border-b-4 border-sky-700 flex flex-col items-center justify-center shadow">
+              <span class="text-xl sm:text-2xl leading-none">▶</span>
+              <span class="text-[10px] font-black opacity-80">D / →</span>
+            </button>
+
+            <div></div>
+            <button data-dir="2" class="dir-btn game-btn bg-sky-500 hover:bg-sky-400 text-white rounded-2xl border-b-4 border-sky-700 flex flex-col items-center justify-center shadow">
+              <span class="text-xl sm:text-2xl leading-none">▼</span>
+              <span class="text-[10px] font-black opacity-80">S / ↓</span>
+            </button>
+            <div></div>
+          </div>
+
+          <!-- BIG FIRE LASER BUTTON -->
+          <button id="btn-fire" class="game-btn flex-1 h-36 sm:h-40 rounded-3xl bg-gradient-to-b from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white border-b-4 border-red-800 shadow-lg flex flex-col items-center justify-center gap-1 p-2">
+            <span class="text-3xl sm:text-4xl">⚡</span>
+            <span class="text-base sm:text-lg font-black tracking-wide leading-tight">LASER</span>
+            <span class="key-badge bg-black/25 text-[11px] px-2.5 py-0.5 rounded-lg">SPACE</span>
+          </button>
+        </div>
+
+        <!-- ACTION ROW: UNDO, RESET, HINT, NEW MAP -->
+        <div class="grid grid-cols-4 gap-2 mt-3.5">
+          <button id="btn-undo" class="game-btn py-2 px-1 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 border-b-4 border-amber-600 font-black flex flex-col items-center justify-center shadow-sm">
+            <span class="text-lg leading-none">↩️</span>
+            <span class="text-xs mt-0.5">Undo</span>
+            <span class="text-[9px] bg-amber-950/15 px-1.5 rounded font-extrabold mt-0.5">[Z]</span>
+          </button>
+
+          <button id="btn-reset" class="game-btn py-2 px-1 rounded-2xl bg-orange-400 hover:bg-orange-300 text-orange-950 border-b-4 border-orange-600 font-black flex flex-col items-center justify-center shadow-sm">
+            <span class="text-lg leading-none">🔄</span>
+            <span class="text-xs mt-0.5">Reset</span>
+            <span class="text-[9px] bg-orange-950/15 px-1.5 rounded font-extrabold mt-0.5">[R]</span>
+          </button>
+
+          <button id="btn-hint" class="game-btn py-2 px-1 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white border-b-4 border-purple-700 font-black flex flex-col items-center justify-center shadow-sm">
+            <span class="text-lg leading-none">💡</span>
+            <span class="text-xs mt-0.5">Hint</span>
+            <span class="text-[9px] bg-black/20 px-1.5 rounded font-extrabold mt-0.5">[H]</span>
+          </button>
+
+          <button id="btn-new" class="game-btn py-2 px-1 rounded-2xl bg-teal-500 hover:bg-teal-400 text-white border-b-4 border-teal-700 font-black flex flex-col items-center justify-center shadow-sm">
+            <span class="text-lg leading-none">🎲</span>
+            <span class="text-xs mt-0.5">New</span>
+            <span class="text-[9px] bg-black/20 px-1.5 rounded font-extrabold mt-0.5">[N]</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- VISUAL MINI-LEGEND (Kid-Friendly Icon Guide) -->
+      <div class="bg-white/95 rounded-3xl border-4 border-sky-300 p-3.5 shadow-lg">
+        <div class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">How Things Work</div>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700">
+          <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <span class="text-xl">💎</span>
+            <div>
+              <div class="font-black text-slate-800">Power Crystal</div>
+              <div class="text-[11px] text-slate-500">Drive here to win!</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <span class="text-xl">📦</span>
+            <div>
+              <div class="font-black text-slate-800">Hover Crate</div>
+              <div class="text-[11px] text-slate-500">Laser pushes it!</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <span class="text-xl">🌊</span>
+            <div>
+              <div class="font-black text-slate-800">Water Pool</div>
+              <div class="text-[11px] text-slate-500">Push crate = Bridge!</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <span class="text-xl">🪞</span>
+            <div>
+              <div class="font-black text-slate-800">Bounce Mirror</div>
+              <div class="text-[11px] text-slate-500">Turns laser 90°!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * CRYSTAL BOT: LASER LOGIC ADVENTURE
+     * A kid-friendly LaserTank puzzle game with guaranteed-solvable procedural
+     * level generation, BFS solver, adaptive difficulty, and Web Audio SFX.
+     * ============================================================================
+     */
+
+    // --- 1. AUDIO SYNTHESIZER (Web Audio API - No external files needed) ---
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, vol = 0.15, slideTo = null, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      turn() {
+        this.playTone(320, 'sine', 0.08, 0.1, 420);
+      }
+
+      step() {
+        this.playTone(220, 'triangle', 0.1, 0.12, 290);
+      }
+
+      bump() {
+        this.playTone(130, 'sawtooth', 0.12, 0.08, 90);
+      }
+
+      laser(bounces = 0) {
+        this.playTone(880, 'sawtooth', 0.18, 0.14, 240);
+        for (let i = 0; i < bounces; i++) {
+          this.playTone(660 + i * 140, 'sine', 0.12, 0.12, 980 + i * 140, 0.04 * (i + 1));
+        }
+      }
+
+      pushCrate() {
+        this.playTone(190, 'square', 0.16, 0.11, 140);
+      }
+
+      bridgeSplash() {
+        this.playTone(300, 'sine', 0.22, 0.15, 520);
+        this.playTone(520, 'triangle', 0.18, 0.12, 740, 0.08);
+      }
+
+      undo() {
+        this.playTone(440, 'sine', 0.1, 0.1, 280);
+      }
+
+      hint() {
+        this.playTone(523.25, 'sine', 0.14, 0.12, null, 0);
+        this.playTone(659.25, 'sine', 0.18, 0.12, null, 0.1);
+      }
+
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.25, 0.18, null, idx * 0.11);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // --- 2. GAME CONSTANTS & TILE DEFINITIONS ---
+    // Directions: 0 = UP, 1 = RIGHT, 2 = DOWN, 3 = LEFT
+    const DX = [0, 1, 0, -1];
+    const DY = [-1, 0, 1, 0];
+    const DIR_NAMES = ['Up', 'Right', 'Down', 'Left'];
+
+    // Tile Types
+    const TILE = {
+      FLOOR: 0,
+      WALL: 1,
+      WATER: 2,
+      BRIDGE: 3,
+      GOAL: 4
+    };
+
+    // Movable / Interactive Objects on top of tiles
+    const OBJ = {
+      NONE: 0,
+      CRATE: 1,
+      MIRROR_SLASH: 2,     // '/' : UP(0)<->RIGHT(1), DOWN(2)<->LEFT(3)
+      MIRROR_BACKSLASH: 3  // '\' : UP(0)<->LEFT(3), DOWN(2)<->RIGHT(1)
+    };
+
+    /**
+     * Computes new laser direction when hitting a mirror.
+     */
+    function reflectDirection(dir, mirrorType) {
+      if (mirrorType === OBJ.MIRROR_SLASH) {
+        // '/' mirror
+        if (dir === 0) return 1; // Up -> Right
+        if (dir === 1) return 0; // Right -> Up
+        if (dir === 2) return 3; // Down -> Left
+        if (dir === 3) return 2; // Left -> Down
+      } else if (mirrorType === OBJ.MIRROR_BACKSLASH) {
+        // '\' mirror
+        if (dir === 0) return 3; // Up -> Left
+        if (dir === 3) return 0; // Left -> Up
+        if (dir === 2) return 1; // Down -> Right
+        if (dir === 1) return 2; // Right -> Down
+      }
+      return dir;
+    }
+
+    // --- 3. CORE SIMULATION ENGINE (Used by both Gameplay & BFS Solver) ---
+
+    /**
+     * Clones a game state object cleanly.
+     */
+    function cloneState(state) {
+      return {
+        size: state.size,
+        tiles: state.tiles.map(row => [...row]),
+        objs: state.objs.map(row => [...row]),
+        bot: { x: state.bot.x, y: state.bot.y, dir: state.bot.dir }
+      };
+    }
+
+    /**
+     * Traces the laser beam from the bot's current position and direction.
+     * Returns path points for rendering and what object/tile was hit.
+     */
+    function traceLaser(state) {
+      let cx = state.bot.x;
+      let cy = state.bot.y;
+      let dir = state.bot.dir;
+      const path = [{ x: cx, y: cy }];
+      let bounces = 0;
+      let hitObj = null; // { x, y, type, incomingDir }
+      let steps = 0;
+      const maxSteps = state.size * state.size * 2;
+
+      while (steps < maxSteps) {
+        steps++;
+        const nx = cx + DX[dir];
+        const ny = cy + DY[dir];
+
+        // Out of bounds
+        if (nx < 0 || ny < 0 || nx >= state.size || ny >= state.size) {
+          path.push({ x: cx + DX[dir] * 0.5, y: cy + DY[dir] * 0.5 });
+          break;
+        }
+
+        const tile = state.tiles[ny][nx];
+        const obj = state.objs[ny][nx];
+
+        // Solid wall stops laser
+        if (tile === TILE.WALL) {
+          path.push({ x: nx - DX[dir] * 0.45, y: ny - DY[dir] * 0.45 });
+          break;
+        }
+
+        // Interactive objects
+        if (obj === OBJ.CRATE) {
+          path.push({ x: nx, y: ny });
+          hitObj = { x: nx, y: ny, type: OBJ.CRATE, incomingDir: dir };
+          break;
+        }
+
+        if (obj === OBJ.MIRROR_SLASH || obj === OBJ.MIRROR_BACKSLASH) {
+          path.push({ x: nx, y: ny });
+          bounces++;
+          dir = reflectDirection(dir, obj);
+          cx = nx;
+          cy = ny;
+          continue;
+        }
+
+        // Empty floor, water, bridge, or goal: laser passes straight over!
+        path.push({ x: nx, y: ny });
+        cx = nx;
+        cy = ny;
+      }
+
+      return { path, bounces, hitObj };
+    }
+
+    /**
+     * Applies a single logical action ('UP','RIGHT','DOWN','LEFT','FIRE') to a state.
+     * Returns { changed, nextState, event, won }
+     */
+    function applyAction(state, action) {
+      const next = cloneState(state);
+
+      if (action === 'FIRE') {
+        const trace = traceLaser(next);
+        let event = 'LASER_MISS';
+        let changed = false;
+
+        if (trace.hitObj && trace.hitObj.type === OBJ.CRATE) {
+          const { x, y, incomingDir } = trace.hitObj;
+          const pushX = x + DX[incomingDir];
+          const pushY = y + DY[incomingDir];
+
+          if (pushX >= 0 && pushY >= 0 && pushX < next.size && pushY < next.size) {
+            const destTile = next.tiles[pushY][pushX];
+            const destObj = next.objs[pushY][pushX];
+
+            // Crate can slide onto Floor, Bridge, or splash into Water to form a Bridge!
+            if (destObj === OBJ.NONE && (destTile === TILE.FLOOR || destTile === TILE.BRIDGE || destTile === TILE.WATER)) {
+              next.objs[y][x] = OBJ.NONE;
+              if (destTile === TILE.WATER) {
+                next.tiles[pushY][pushX] = TILE.BRIDGE;
+                event = 'BRIDGE_BUILT';
+              } else {
+                next.objs[pushY][pushX] = OBJ.CRATE;
+                event = 'CRATE_PUSHED';
+              }
+              changed = true;
+            }
+          }
+        }
+        return { changed, nextState: next, event, trace, won: false };
+      }
+
+      // Movement actions: 0, 1, 2, 3
+      const dir = action;
+      if (next.bot.dir !== dir) {
+        next.bot.dir = dir;
+        return { changed: true, nextState: next, event: 'TURN', won: false };
+      }
+
+      // Already facing `dir`, attempt to advance 1 tile
+      const nx = next.bot.x + DX[dir];
+      const ny = next.bot.y + DY[dir];
+
+      if (nx < 0 || ny < 0 || nx >= next.size || ny >= next.size) {
+        return { changed: false, nextState: next, event: 'BUMP', won: false };
+      }
+
+      const targetTile = next.tiles[ny][nx];
+      const targetObj = next.objs[ny][nx];
+
+      // Bot can walk on Floor, Bridge, or Goal if no Crate/Mirror is in the way
+      if (
+        targetObj === OBJ.NONE &&
+        (targetTile === TILE.FLOOR || targetTile === TILE.BRIDGE || targetTile === TILE.GOAL)
+      ) {
+        next.bot.x = nx;
+        next.bot.y = ny;
+        const won = targetTile === TILE.GOAL;
+        return { changed: true, nextState: next, event: won ? 'WIN' : 'STEP', won };
+      }
+
+      return { changed: false, nextState: next, event: 'BUMP', won: false };
+    }
+
+    // --- 4. FAST BFS SOLVER (Guarantees 100% Solvable Maps & Powers Hints!) ---
+    function serializeState(state) {
+      let s = `${state.bot.x},${state.bot.y},${state.bot.dir}|`;
+      for (let y = 0; y < state.size; y++) {
+        for (let x = 0; x < state.size; x++) {
+          if (state.tiles[y][x] === TILE.BRIDGE) s += `B${x}${y}`;
+          if (state.objs[y][x] !== OBJ.NONE) s += `O${state.objs[y][x]}${x}${y}`;
+        }
+      }
+      return s;
+    }
+
+    function solvePuzzle(initialState, maxNodes = 6500) {
+      const queue = [{ state: initialState, actions: [] }];
+      const visited = new Set([serializeState(initialState)]);
+      const possibleActions = [0, 1, 2, 3, 'FIRE'];
+
+      let idx = 0;
+      while (idx < queue.length && idx < maxNodes) {
+        const current = queue[idx++];
+
+        for (const act of possibleActions) {
+          const res = applyAction(current.state, act);
+          if (!res.changed) continue;
+
+          const newActions = [...current.actions, act];
+          if (res.won) {
+            return newActions; // Shortest solution found!
+          }
+
+          const key = serializeState(res.nextState);
+          if (!visited.has(key)) {
+            visited.add(key);
+            queue.push({ state: res.nextState, actions: newActions });
+          }
+        }
+      }
+      return null; // Unsolvable within node limit
+    }
+
+    // --- 5. PROCEDURAL MAP GENERATOR WITH ADAPTIVE DIFFICULTY ---
+    class PuzzleGenerator {
+      /**
+       * Generates a guaranteed-solvable puzzle tailored to level & adaptive skillScore (0..100).
+       */
+      static generate(level, skillScore) {
+        // Compute effective difficulty rating (1 to 10)
+        const skillBonus = (skillScore - 35) / 25; // -1.4 to +2.6
+        const effDiff = Math.max(1, Math.min(10, level + skillBonus));
+
+        // Grid size scales gently from 6x6 up to 8x8 so tiles stay big and readable for a 6-year-old
+        const size = effDiff < 3.5 ? 6 : effDiff < 7 ? 7 : 8;
+
+        // Feature budgets based on effective difficulty
+        const useMirrors = effDiff >= 2.6;
+        const numMirrors = !useMirrors ? 0 : effDiff < 5.5 ? 1 : 2;
+        const numCrates = effDiff < 2 ? 1 : effDiff < 5 ? 1 : 2;
+        const minSolutionLen = Math.min(18, Math.max(4, Math.round(3 + effDiff * 1.4)));
+
+        // Try structured puzzle templates + randomized layouts and verify with BFS solver
+        for (let attempt = 0; attempt < 90; attempt++) {
+          const candidate = this.buildCandidate(size, numCrates, numMirrors, effDiff);
+          if (!candidate) continue;
+
+          const solution = solvePuzzle(candidate, 7500);
+          if (solution && solution.length >= minSolutionLen) {
+            // Ensure the puzzle actually requires firing the laser at least once!
+            const firesUsed = solution.filter(a => a === 'FIRE').length;
+            if (firesUsed >= 1) {
+              return {
+                state: candidate,
+                solution,
+                par: solution.length
+              };
+            }
+          }
+        }
+
+        // Fallback guaranteed hand-crafted starter puzzle (if random search ever hits limit)
+        return this.getFallbackPuzzle();
+      }
+
+      static randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      static buildCandidate(size, numCrates, numMirrors, effDiff) {
+        const tiles = Array.from({ length: size }, () => Array(size).fill(TILE.FLOOR));
+        const objs = Array.from({ length: size }, () => Array(size).fill(OBJ.NONE));
+
+        // Place Goal on right/bottom edge or guarded pocket
+        const goalX = this.randInt(Math.max(2, size - 3), size - 2);
+        const goalY = this.randInt(1, size - 2);
+        tiles[goalY][goalX] = TILE.GOAL;
+
+        // Surround goal with a moat of Water & Walls so a bridge MUST be built!
+        const moatDirs = [
+          { dx: -1, dy: 0 },
+          { dx: 1, dy: 0 },
+          { dx: 0, dy: -1 },
+          { dx: 0, dy: 1 }
+        ];
+        // Pick one entry side for the water bridge; wall off the other 3 sides of the goal
+        const entryIdx = this.randInt(0, 3);
+        let bridgeWaterPos = null;
+
+        moatDirs.forEach((d, i) => {
+          const mx = goalX + d.dx;
+          const my = goalY + d.dy;
+          if (mx >= 0 && nyInBounds(my, size) && mx < size) {
+            if (i === entryIdx) {
+              tiles[my][mx] = TILE.WATER;
+              bridgeWaterPos = { x: mx, y: my, pushDirX: -d.dx, pushDirY: -d.dy };
+            } else {
+              tiles[my][mx] = TILE.WALL;
+            }
+          }
+        });
+
+        function nyInBounds(y, s) {
+          return y >= 0 && y < s;
+        }
+
+        if (!bridgeWaterPos) return null;
+
+        // Place primary Crate aligned with the water tile so a laser can push it in!
+        const crateDist = this.randInt(1, Math.min(3, size - 3));
+        const crateX = bridgeWaterPos.x - bridgeWaterPos.pushDirX * crateDist;
+        const crateY = bridgeWaterPos.y - bridgeWaterPos.pushDirY * crateDist;
+
+        if (crateX < 1 || crateY < 1 || crateX >= size - 1 || crateY >= size - 1) return null;
+        if (tiles[crateY][crateX] !== TILE.FLOOR) return null;
+        objs[crateY][crateX] = OBJ.CRATE;
+
+        // Determine the axis needed to shoot the crate into the water
+        const shootDirX = bridgeWaterPos.pushDirX;
+        const shootDirY = bridgeWaterPos.pushDirY;
+
+        if (numMirrors === 0) {
+          // Direct shot puzzle (Levels 1-2): Bot can reach the shooting lane behind the crate
+          const shooterX = crateX - shootDirX * this.randInt(1, 2);
+          const shooterY = crateY - shootDirY * this.randInt(1, 2);
+          if (shooterX < 0 || shooterY < 0 || shooterX >= size || shooterY >= size) return null;
+          if (tiles[shooterY][shooterX] !== TILE.FLOOR || objs[shooterY][shooterX] !== OBJ.NONE) return null;
+        } else {
+          // Mirror Bounce Puzzle! Block direct line behind crate so player MUST bounce laser off a mirror!
+          const blockX = crateX - shootDirX;
+          const blockY = crateY - shootDirY;
+          if (blockX >= 0 && blockY >= 0 && blockX < size && blockY < size && tiles[blockY][blockX] === TILE.FLOOR && objs[blockY][blockX] === OBJ.NONE) {
+            tiles[blockY][blockX] = TILE.WATER; // Water lets laser pass, stops bot from walking behind crate!
+          }
+
+          // Place Mirror 1 in front of the crate's opposite shooting axis
+          const mirrorDist = this.randInt(1, 3);
+          const m1X = crateX - shootDirX * mirrorDist;
+          const m1Y = crateY - shootDirY * mirrorDist;
+          if (m1X < 0 || m1Y < 0 || m1X >= size || m1Y >= size) return null;
+          if (objs[m1Y][m1X] !== OBJ.NONE || tiles[m1Y][m1X] === TILE.WALL || tiles[m1Y][m1X] === TILE.GOAL) return null;
+
+          // Ensure mirror tile itself is floor
+          tiles[m1Y][m1X] = TILE.FLOOR;
+          objs[m1Y][m1X] = Math.random() < 0.5 ? OBJ.MIRROR_SLASH : OBJ.MIRROR_BACKSLASH;
+
+          // Optional 2nd mirror for higher difficulty
+          if (numMirrors >= 2) {
+            const m2X = this.randInt(1, size - 2);
+            const m2Y = this.randInt(1, size - 2);
+            if (tiles[m2Y][m2X] === TILE.FLOOR && objs[m2Y][m2X] === OBJ.NONE) {
+              objs[m2Y][m2X] = Math.random() < 0.5 ? OBJ.MIRROR_SLASH : OBJ.MIRROR_BACKSLASH;
+            }
+          }
+        }
+
+        // Add optional 2nd crate (either decoy or extra bridge)
+        if (numCrates >= 2) {
+          for (let tries = 0; tries < 10; tries++) {
+            const c2x = this.randInt(1, size - 2);
+            const c2y = this.randInt(1, size - 2);
+            if (tiles[c2y][c2x] === TILE.FLOOR && objs[c2y][c2x] === OBJ.NONE) {
+              objs[c2y][c2x] = OBJ.CRATE;
+              break;
+            }
+          }
+        }
+
+        // Sprinkle decorative/tactical walls & water ponds
+        const extraObstacles = Math.floor(effDiff * 0.9) + 1;
+        for (let i = 0; i < extraObstacles; i++) {
+          const ox = this.randInt(0, size - 1);
+          const oy = this.randInt(0, size - 1);
+          if (tiles[oy][ox] === TILE.FLOOR && objs[oy][ox] === OBJ.NONE) {
+            tiles[oy][ox] = Math.random() < 0.65 ? TILE.WALL : TILE.WATER;
+          }
+        }
+
+        // Pick a valid starting position for the Bot
+        let botPos = null;
+        for (let tries = 0; tries < 25; tries++) {
+          const bx = this.randInt(0, size - 1);
+          const by = this.randInt(0, size - 1);
+          if (tiles[by][bx] === TILE.FLOOR && objs[by][bx] === OBJ.NONE) {
+            botPos = { x: bx, y: by, dir: this.randInt(0, 3) };
+            break;
+          }
+        }
+
+        if (!botPos) return null;
+
+        return {
+          size,
+          tiles,
+          objs,
+          bot: botPos
+        };
+      }
+
+      static getFallbackPuzzle() {
+        const size = 6;
+        const tiles = [
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 1, 1, 1],
+          [0, 0, 0, 2, 4, 1],
+          [0, 0, 0, 1, 1, 1],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0]
+        ];
+        const objs = [
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 1, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0]
+        ];
+        const state = { size, tiles, objs, bot: { x: 0, y: 4, dir: 0 } };
+        const solution = solvePuzzle(state);
+        return { state, solution, par: solution ? solution.length : 5 };
+      }
+    }
+
+    // --- 6. MAIN GAME CONTROLLER & CANVAS RENDERER ---
+    class CrystalBotGame {
+      constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+
+        // Progression & Adaptive State
+        this.level = 1;
+        this.skillScore = 25; // 0 to 100
+        this.aimHelper = true;
+        this.instantMoveMode = false; // false = classic Turn-then-Move, true = Instant Move
+
+        // Current Puzzle State
+        this.initialState = null;
+        this.state = null;
+        this.history = [];
+        this.par = 5;
+        this.movesCount = 0;
+        this.undosUsed = 0;
+        this.hintsUsed = 0;
+        this.levelStartTime = Date.now();
+        this.isWon = false;
+
+        // Visual Animation State
+        this.visualBot = { x: 0, y: 0, angle: 0 };
+        this.activeLaser = null; // { path, alpha, color }
+        this.particles = [];
+        this.hintArrow = null; // { action, timer }
+        this.time = 0;
+
+        this.bindEvents();
+        this.resizeCanvas();
+        this.loadNewLevel(true);
+        this.startLoop();
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.resizeCanvas());
+
+        // Keyboard controls
+        window.addEventListener('keydown', (e) => {
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+            e.preventDefault();
+          }
+
+          if (this.isWon) {
+            if (e.code === 'Enter' || e.code === 'Space') {
+              this.advanceToNextLevel();
+            }
+            return;
+          }
+
+          switch (e.code) {
+            case 'ArrowUp':
+            case 'KeyW':
+              this.handleMoveInput(0);
+              break;
+            case 'ArrowRight':
+            case 'KeyD':
+              this.handleMoveInput(1);
+              break;
+            case 'ArrowDown':
+            case 'KeyS':
+              this.handleMoveInput(2);
+              break;
+            case 'ArrowLeft':
+            case 'KeyA':
+              this.handleMoveInput(3);
+              break;
+            case 'Space':
+            case 'Enter':
+              this.handleFireInput();
+              break;
+            case 'KeyZ':
+            case 'Backspace':
+              this.undo();
+              break;
+            case 'KeyR':
+              this.resetLevel();
+              break;
+            case 'KeyH':
+              this.showHint();
+              break;
+            case 'KeyN':
+              this.regenerateSameLevel();
+              break;
+          }
+        });
+
+        // On-screen D-Pad buttons
+        document.querySelectorAll('.dir-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dir = parseInt(btn.getAttribute('data-dir'), 10);
+            this.handleMoveInput(dir);
+          });
+        });
+
+        // Action buttons
+        document.getElementById('btn-fire').addEventListener('click', () => this.handleFireInput());
+        document.getElementById('btn-undo').addEventListener('click', () => this.undo());
+        document.getElementById('btn-reset').addEventListener('click', () => this.resetLevel());
+        document.getElementById('btn-hint').addEventListener('click', () => this.showHint());
+        document.getElementById('btn-new').addEventListener('click', () => this.regenerateSameLevel());
+        document.getElementById('btn-next-level').addEventListener('click', () => this.advanceToNextLevel());
+
+        // Sound toggle
+        document.getElementById('btn-sound').addEventListener('click', () => {
+          sfx.muted = !sfx.muted;
+          document.getElementById('btn-sound').textContent = sfx.muted ? '🔇' : '🔊';
+          if (!sfx.muted) sfx.turn();
+        });
+
+        // Aim Helper toggle
+        document.getElementById('btn-aim-helper').addEventListener('click', () => {
+          this.aimHelper = !this.aimHelper;
+          const btn = document.getElementById('btn-aim-helper');
+          const txt = document.getElementById('aim-state-text');
+          txt.textContent = this.aimHelper ? 'ON' : 'OFF';
+          btn.className = this.aimHelper
+            ? 'game-btn shrink-0 px-2.5 py-1 rounded-xl text-xs font-extrabold border-2 bg-cyan-500 text-white border-cyan-600 shadow-sm flex items-center gap-1'
+            : 'game-btn shrink-0 px-2.5 py-1 rounded-xl text-xs font-extrabold border-2 bg-slate-200 text-slate-600 border-slate-300 shadow-sm flex items-center gap-1';
+          sfx.turn();
+        });
+
+        // Turn & Go vs Instant Move mode toggle
+        document.getElementById('btn-move-mode').addEventListener('click', () => {
+          this.instantMoveMode = !this.instantMoveMode;
+          document.getElementById('move-mode-label').textContent = this.instantMoveMode ? 'Instant Go' : 'Turn & Go';
+          sfx.turn();
+          this.setStatus('🤖', this.instantMoveMode
+            ? 'Instant Go: Pressing an arrow turns AND steps right away!'
+            : 'Turn & Go: Press an arrow to aim, press again to drive!');
+        });
+
+        // Touch swipe support directly on Canvas
+        let touchStartX = 0;
+        let touchStartY = 0;
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+
+        this.canvas.addEventListener('touchend', (e) => {
+          if (e.changedTouches.length === 1) {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) < 18 && Math.abs(dy) < 18) {
+              // Tap on canvas fires laser!
+              this.handleFireInput();
+            } else if (Math.abs(dx) > Math.abs(dy)) {
+              this.handleMoveInput(dx > 0 ? 1 : 3);
+            } else {
+              this.handleMoveInput(dy > 0 ? 2 : 0);
+            }
+          }
+        }, { passive: true });
+      }
+
+      resizeCanvas() {
+        const wrapper = document.getElementById('canvas-wrapper');
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = rect.width * dpr;
+        this.canvas.height = rect.height * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.displaySize = rect.width;
+      }
+
+      loadNewLevel(isFreshLevel = true) {
+        const puzzle = PuzzleGenerator.generate(this.level, this.skillScore);
+        this.initialState = cloneState(puzzle.state);
+        this.state = cloneState(puzzle.state);
+        this.par = puzzle.par;
+        this.history = [];
+        this.movesCount = 0;
+        this.undosUsed = 0;
+        this.hintsUsed = 0;
+        this.levelStartTime = Date.now();
+        this.isWon = false;
+        this.hintArrow = null;
+        this.activeLaser = null;
+
+        this.visualBot = {
+          x: this.state.bot.x,
+          y: this.state.bot.y,
+          angle: this.state.bot.dir * (Math.PI / 2)
+        };
+
+        document.getElementById('victory-overlay').classList.add('hidden');
+        this.updateHUD();
+
+        if (isFreshLevel) {
+          const msg = this.level === 1
+            ? 'Aim at the crate & press SPACE to push it into the water!'
+            : this.skillScore >= 40
+              ? 'Mirror Challenge! Bounce your laser off a mirror!'
+              : 'New puzzle ready! Guide Crystal Bot to the gem!';
+          this.setStatus('🚀', msg);
+        }
+      }
+
+      regenerateSameLevel() {
+        // Gently lower adaptive difficulty slightly if player skips a puzzle
+        this.skillScore = Math.max(10, this.skillScore - 6);
+        sfx.undo();
+        this.loadNewLevel(false);
+        this.setStatus('🎲', 'Here is a brand new map for this level!');
+      }
+
+      resetLevel() {
+        if (this.isWon) return;
+        this.state = cloneState(this.initialState);
+        this.history = [];
+        this.movesCount = 0;
+        this.hintArrow = null;
+        this.visualBot = {
+          x: this.state.bot.x,
+          y: this.state.bot.y,
+          angle: this.state.bot.dir * (Math.PI / 2)
+        };
+        sfx.undo();
+        this.updateHUD();
+        this.setStatus('🔄', 'Map reset! Try a fresh path!');
+      }
+
+      undo() {
+        if (this.isWon || this.history.length === 0) {
+          sfx.bump();
+          return;
+        }
+        const prev = this.history.pop();
+        this.state = prev.state;
+        this.movesCount = prev.movesCount;
+        this.undosUsed++;
+        this.hintArrow = null;
+        sfx.undo();
+        this.updateHUD();
+        this.setStatus('↩️', 'Undid last move! Experiment freely!');
+      }
+
+      handleMoveInput(dir) {
+        if (this.isWon) return;
+
+        // If Instant Move mode is ON and bot isn't facing `dir`, turn AND move in one action
+        if (this.instantMoveMode && this.state.bot.dir !== dir) {
+          this.history.push({ state: cloneState(this.state), movesCount: this.movesCount });
+          const turnRes = applyAction(this.state, dir);
+          this.state = turnRes.nextState;
+          this.movesCount++;
+
+          const stepRes = applyAction(this.state, dir);
+          if (stepRes.changed) {
+            this.state = stepRes.nextState;
+            this.movesCount++;
+            this.onActionResult(stepRes);
+          } else {
+            sfx.turn();
+          }
+          this.updateHUD();
+          return;
+        }
+
+        const snapshot = { state: cloneState(this.state), movesCount: this.movesCount };
+        const res = applyAction(this.state, dir);
+
+        if (!res.changed) {
+          sfx.bump();
+          this.spawnParticles(this.state.bot.x + 0.5, this.state.bot.y + 0.5, '#f59e0b', 6);
+          return;
+        }
+
+        this.history.push(snapshot);
+        this.state = res.nextState;
+        this.movesCount++;
+        this.hintArrow = null;
+        this.onActionResult(res);
+        this.updateHUD();
+      }
+
+      handleFireInput() {
+        if (this.isWon) return;
+        const snapshot = { state: cloneState(this.state), movesCount: this.movesCount };
+        const res = applyAction(this.state, 'FIRE');
+
+        // Always show laser beam visually even if it hits a wall
+        this.activeLaser = {
+          path: res.trace.path,
+          alpha: 1.0,
+          bounces: res.trace.bounces
+        };
+
+        if (res.changed) {
+          this.history.push(snapshot);
+          this.state = res.nextState;
+          this.movesCount++;
+          this.hintArrow = null;
+        }
+
+        this.onActionResult(res);
+        this.updateHUD();
+      }
+
+      onActionResult(res) {
+        if (res.event === 'TURN') {
+          sfx.turn();
+        } else if (res.event === 'STEP') {
+          sfx.step();
+        } else if (res.event === 'LASER_MISS') {
+          sfx.laser(res.trace ? res.trace.bounces : 0);
+          if (res.trace && res.trace.path.length > 0) {
+            const last = res.trace.path[res.trace.path.length - 1];
+            this.spawnParticles(last.x + 0.5, last.y + 0.5, '#38bdf8', 10);
+          }
+        } else if (res.event === 'CRATE_PUSHED') {
+          sfx.laser(res.trace ? res.trace.bounces : 0);
+          sfx.pushCrate();
+          if (res.trace && res.trace.hitObj) {
+            this.spawnParticles(res.trace.hitObj.x + 0.5, res.trace.hitObj.y + 0.5, '#fbbf24', 14);
+          }
+          this.setStatus('📦', 'Nice shot! The crate slid forward!');
+        } else if (res.event === 'BRIDGE_BUILT') {
+          sfx.laser(res.trace ? res.trace.bounces : 0);
+          sfx.bridgeSplash();
+          if (res.trace && res.trace.hitObj) {
+            this.spawnParticles(res.trace.hitObj.x + 0.5, res.trace.hitObj.y + 0.5, '#34d399', 22);
+          }
+          this.setStatus('🌉', 'Splash! You built a safe bridge across the water!');
+        } else if (res.event === 'WIN') {
+          this.triggerVictory();
+        }
+      }
+
+      showHint() {
+        if (this.isWon) return;
+        const solution = solvePuzzle(this.state, 8000);
+        if (!solution || solution.length === 0) {
+          sfx.bump();
+          this.setStatus('🤔', 'Try pressing Undo [Z] to go back a step!');
+          return;
+        }
+
+        this.hintsUsed++;
+        sfx.hint();
+        const nextAct = solution[0];
+        this.hintArrow = { action: nextAct, timer: 3.5 };
+
+        if (nextAct === 'FIRE') {
+          this.setStatus('💡', 'Hint: Press SPACE (Laser) right now!');
+        } else {
+          const arrowEmoji = ['⬆️ Up', '➡️ Right', '⬇️ Down', '⬅️ Left'][nextAct];
+          const verb = this.state.bot.dir === nextAct ? 'Drive' : 'Turn';
+          this.setStatus('💡', `Hint: ${verb} ${arrowEmoji}!`);
+        }
+      }
+
+      triggerVictory() {
+        this.isWon = true;
+        sfx.win();
+        this.spawnParticles(this.state.bot.x + 0.5, this.state.bot.y + 0.5, '#fde047', 40);
+
+        // Calculate Star Rating (1 to 3 stars)
+        let stars = 3;
+        if (this.movesCount > this.par + 4 || this.hintsUsed > 1) stars = 2;
+        if (this.movesCount > this.par + 10) stars = 1;
+
+        // Adaptive Difficulty Update
+        const elapsedSec = (Date.now() - this.levelStartTime) / 1000;
+        let delta = 10;
+        if (this.movesCount <= this.par + 1 && this.hintsUsed === 0 && elapsedSec < 35) {
+          delta = 16; // Breezed through -> step up challenge!
+        } else if (this.undosUsed > 5 || this.hintsUsed > 0 || elapsedSec > 75) {
+          delta = 3;  // Needed extra thinking/help -> gentle progression
+        }
+        this.skillScore = Math.max(10, Math.min(100, this.skillScore + delta));
+
+        document.getElementById('vic-moves').textContent = this.movesCount;
+        document.getElementById('vic-par').textContent = this.par;
+        document.getElementById('victory-stars').textContent = '⭐'.repeat(stars);
+        document.getElementById('victory-msg').textContent =
+          stars === 3 ? 'Super Brain! Solved in top speed!' : 'Crystal Powered! Ready for the next challenge?';
+
+        this.updateHUD();
+        setTimeout(() => {
+          document.getElementById('victory-overlay').classList.remove('hidden');
+        }, 320);
+      }
+
+      advanceToNextLevel() {
+        this.level++;
+        this.loadNewLevel(true);
+      }
+
+      setStatus(icon, text) {
+        document.getElementById('status-icon').textContent = icon;
+        document.getElementById('status-text').textContent = text;
+      }
+
+      updateHUD() {
+        document.getElementById('ui-level').textContent = this.level;
+        document.getElementById('ui-moves').textContent = this.movesCount;
+        document.getElementById('ui-par').textContent = this.par;
+
+        // Update Adaptive Skill Bar & Tier Label
+        const bar = document.getElementById('ui-skill-bar');
+        const label = document.getElementById('ui-tier-label');
+        bar.style.width = `${this.skillScore}%`;
+
+        if (this.skillScore < 35) {
+          label.textContent = 'Explorer';
+        } else if (this.skillScore < 65) {
+          label.textContent = 'Builder';
+        } else if (this.skillScore < 85) {
+          label.textContent = 'Laser Pro';
+        } else {
+          label.textContent = 'Mastermind';
+        }
+      }
+
+      spawnParticles(gx, gy, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.8 + Math.random() * 2.5;
+          this.particles.push({
+            x: gx,
+            y: gy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color,
+            life: 1.0,
+            size: 3 + Math.random() * 4
+          });
+        }
+      }
+
+      // --- RENDER LOOP ---
+      startLoop() {
+        let lastTime = performance.now();
+        const frame = (now) => {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          this.update(dt);
+          this.render();
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }
+
+      update(dt) {
+        this.time += dt;
+
+        // Smoothly interpolate Bot visual position & angle
+        if (this.state) {
+          this.visualBot.x += (this.state.bot.x - this.visualBot.x) * Math.min(1, dt * 18);
+          this.visualBot.y += (this.state.bot.y - this.visualBot.y) * Math.min(1, dt * 18);
+
+          const targetAngle = this.state.bot.dir * (Math.PI / 2);
+          let diff = targetAngle - this.visualBot.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          this.visualBot.angle += diff * Math.min(1, dt * 20);
+        }
+
+        // Fade active laser beam
+        if (this.activeLaser) {
+          this.activeLaser.alpha -= dt * 2.4;
+          if (this.activeLaser.alpha <= 0) {
+            this.activeLaser = null;
+          }
+        }
+
+        // Update particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt * 1.8;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        // Hint timer
+        if (this.hintArrow) {
+          this.hintArrow.timer -= dt;
+          if (this.hintArrow.timer <= 0) this.hintArrow = null;
+        }
+      }
+
+      render() {
+        if (!this.state) return;
+        const ctx = this.ctx;
+        const size = this.state.size;
+        const boardPx = this.displaySize - 16; // account for inner canvas padding
+        const cell = boardPx / size;
+
+        ctx.clearRect(0, 0, this.displaySize, this.displaySize);
+        ctx.save();
+        ctx.translate(8, 8);
+
+        // 1. Draw Floor, Water, Bridges, Walls, and Goal Crystal
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const px = x * cell;
+            const py = y * cell;
+            const tile = this.state.tiles[y][x];
+            const isAlt = (x + y) % 2 === 0;
+
+            // Base Floor Tile
+            ctx.fillStyle = isAlt ? '#f1f5f9' : '#e2e8f0';
+            this.roundRect(ctx, px + 1.5, py + 1.5, cell - 3, cell - 3, 10);
+            ctx.fill();
+
+            if (tile === TILE.WALL) {
+              // Playful Space Rock / Wall Block
+              ctx.fillStyle = '#475569';
+              this.roundRect(ctx, px + 2, py + 2, cell - 4, cell - 4, 12);
+              ctx.fill();
+
+              ctx.fillStyle = '#64748b';
+              this.roundRect(ctx, px + 5, py + 5, cell - 10, cell - 14, 9);
+              ctx.fill();
+
+              // Cute rivets
+              ctx.fillStyle = '#334155';
+              ctx.beginPath();
+              ctx.arc(px + 10, py + 10, 2.2, 0, Math.PI * 2);
+              ctx.arc(px + cell - 10, py + 10, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (tile === TILE.WATER) {
+              // Animated Bright Blue Water Pool
+              ctx.fillStyle = '#0ea5e9';
+              this.roundRect(ctx, px + 2, py + 2, cell - 4, cell - 4, 10);
+              ctx.fill();
+
+              // Animated water ripples
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+              ctx.lineWidth = 2.5;
+              const waveOffset = Math.sin(this.time * 3 + x + y) * 3;
+              ctx.beginPath();
+              ctx.arc(px + cell * 0.5 + waveOffset, py + cell * 0.45, cell * 0.22, 0.2, Math.PI - 0.2);
+              ctx.stroke();
+            } else if (tile === TILE.BRIDGE) {
+              // Wooden/Metal Safe Bridge over Water
+              ctx.fillStyle = '#0284c7';
+              this.roundRect(ctx, px + 2, py + 2, cell - 4, cell - 4, 10);
+              ctx.fill();
+
+              ctx.fillStyle = '#d97706';
+              this.roundRect(ctx, px + 4, py + 4, cell - 8, cell - 8, 8);
+              ctx.fill();
+
+              // Bridge planks
+              ctx.fillStyle = '#fbbf24';
+              for (let p = 0; p < 3; p++) {
+                this.roundRect(ctx, px + 7, py + 8 + p * ((cell - 16) / 3), cell - 14, (cell - 22) / 3, 4);
+                ctx.fill();
+              }
+            } else if (tile === TILE.GOAL) {
+              // Glowing Goal Pad + Pulsing Energy Crystal
+              const pulse = 0.88 + Math.sin(this.time * 5) * 0.1;
+              ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+              ctx.beginPath();
+              ctx.arc(px + cell / 2, py + cell / 2, cell * 0.42 * pulse, 0, Math.PI * 2);
+              ctx.fill();
+
+              this.drawCrystal(ctx, px + cell / 2, py + cell / 2, cell * 0.34 * pulse);
+            }
+          }
+        }
+
+        // 2. Draw Dotted Aim Sightline Helper (when enabled)
+        if (this.aimHelper && !this.isWon) {
+          const preview = traceLaser(this.state);
+          if (preview.path.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(6, 182, 212, 0.45)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 6]);
+            ctx.lineDashOffset = -this.time * 24;
+            ctx.beginPath();
+            preview.path.forEach((pt, idx) => {
+              const sx = (pt.x + 0.5) * cell;
+              const sy = (pt.y + 0.5) * cell;
+              if (idx === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            });
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 3. Draw Interactive Objects (Hover Crates & Angled Mirrors)
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const obj = this.state.objs[y][x];
+            if (obj === OBJ.NONE) continue;
+            const px = x * cell;
+            const py = y * cell;
+
+            if (obj === OBJ.CRATE) {
+              this.drawCrate(ctx, px, py, cell);
+            } else if (obj === OBJ.MIRROR_SLASH || obj === OBJ.MIRROR_BACKSLASH) {
+              this.drawMirror(ctx, px, py, cell, obj === OBJ.MIRROR_SLASH);
+            }
+          }
+        }
+
+        // 4. Draw Player Bot ("Crystal Bot")
+        this.drawBot(ctx, (this.visualBot.x + 0.5) * cell, (this.visualBot.y + 0.5) * cell, cell, this.visualBot.angle);
+
+        // 5. Draw Active Laser Beam Blast
+        if (this.activeLaser && this.activeLaser.path.length > 1) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, this.activeLaser.alpha);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          // Outer Cyan Glow
+          ctx.strokeStyle = '#06b6d4';
+          ctx.lineWidth = 12;
+          ctx.beginPath();
+          this.activeLaser.path.forEach((pt, idx) => {
+            const sx = (pt.x + 0.5) * cell;
+            const sy = (pt.y + 0.5) * cell;
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+
+          // Inner White-Hot Core
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6. Draw Visual Hint Indicator on Board
+        if (this.hintArrow) {
+          this.drawHintOverlay(ctx, cell);
+        }
+
+        // 7. Draw Celebratory / Impact Particles
+        for (const p of this.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x * cell, p.y * cell, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      drawCrate(ctx, px, py, cell) {
+        const pad = cell * 0.12;
+        const s = cell - pad * 2;
+        ctx.fillStyle = '#f59e0b';
+        this.roundRect(ctx, px + pad, py + pad, s, s, 10);
+        ctx.fill();
+
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Inner X brace
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(px + pad + 7, py + pad + 7);
+        ctx.lineTo(px + pad + s - 7, py + pad + s - 7);
+        ctx.moveTo(px + pad + s - 7, py + pad + 7);
+        ctx.lineTo(px + pad + 7, py + pad + s - 7);
+        ctx.stroke();
+      }
+
+      drawMirror(ctx, px, py, cell, isSlash) {
+        const cx = px + cell / 2;
+        const cy = py + cell / 2;
+        const r = cell * 0.36;
+
+        // Subtle base ring
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(isSlash ? -Math.PI / 4 : Math.PI / 4);
+
+        // Mirror Backing
+        ctx.fillStyle = '#334155';
+        this.roundRect(ctx, -r * 1.05, -5, r * 2.1, 10, 5);
+        ctx.fill();
+
+        // Shiny Reflective Cyan Glass Surface
+        ctx.fillStyle = '#22d3ee';
+        this.roundRect(ctx, -r, -3.5, r * 2, 7, 3.5);
+        ctx.fill();
+
+        // Sparkle highlight
+        ctx.fillStyle = '#ffffff';
+        this.roundRect(ctx, -r * 0.6, -2, r * 0.8, 2.5, 1.5);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      drawCrystal(ctx, cx, cy, r) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Diamond outer body
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.15);
+        ctx.lineTo(r * 0.9, 0);
+        ctx.lineTo(0, r * 1.15);
+        ctx.lineTo(-r * 0.9, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bright inner facet
+        ctx.fillStyle = '#6ee7b7';
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.85);
+        ctx.lineTo(r * 0.5, 0);
+        ctx.lineTo(0, r * 0.5);
+        ctx.lineTo(-r * 0.5, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      drawBot(ctx, cx, cy, cell, angle) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        const r = cell * 0.36;
+
+        // Tank Treads
+        ctx.fillStyle = '#1e293b';
+        this.roundRect(ctx, -r * 0.95, -r * 1.05, r * 0.45, r * 2.1, 5);
+        ctx.fill();
+        this.roundRect(ctx, r * 0.5, -r * 1.05, r * 0.45, r * 2.1, 5);
+        ctx.fill();
+
+        // Friendly Orange/Gold Chassis
+        ctx.fillStyle = '#f97316';
+        this.roundRect(ctx, -r * 0.72, -r * 0.78, r * 1.44, r * 1.56, 10);
+        ctx.fill();
+
+        ctx.fillStyle = '#fb923c';
+        this.roundRect(ctx, -r * 0.55, -r * 0.55, r * 1.1, r * 1.1, 7);
+        ctx.fill();
+
+        // Forward Laser Cannon Barrel (Points UP in local space = angle 0)
+        ctx.fillStyle = '#0284c7';
+        this.roundRect(ctx, -r * 0.22, -r * 1.25, r * 0.44, r * 0.75, 4);
+        ctx.fill();
+
+        // Glowing Laser Emitter Tip
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(0, -r * 1.22, r * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute Robot Eyes looking forward
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-r * 0.24, -r * 0.2, r * 0.17, 0, Math.PI * 2);
+        ctx.arc(r * 0.24, -r * 0.2, r * 0.17, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-r * 0.24, -r * 0.24, r * 0.08, 0, Math.PI * 2);
+        ctx.arc(r * 0.24, -r * 0.24, r * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      drawHintOverlay(ctx, cell) {
+        const bx = (this.state.bot.x + 0.5) * cell;
+        const by = (this.state.bot.y + 0.5) * cell;
+        const bounce = Math.sin(this.time * 8) * 5;
+
+        ctx.save();
+        ctx.fillStyle = '#a855f7';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+
+        if (this.hintArrow.action === 'FIRE') {
+          ctx.beginPath();
+          ctx.arc(bx, by, cell * 0.46 + bounce * 0.5, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          const dir = this.hintArrow.action;
+          const tx = bx + DX[dir] * (cell * 0.75 + bounce);
+          const ty = by + DY[dir] * (cell * 0.75 + bounce);
+          ctx.beginPath();
+          ctx.arc(tx, ty, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+    }
+
+    // Boot the game when page is ready
+    window.addEventListener('DOMContentLoaded', () => {
+      window.game = new CrystalBotGame();
+    });
+  </script>
+</body>
+</html>
