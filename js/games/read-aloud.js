@@ -346,10 +346,10 @@ document.addEventListener("keydown", (e) => {
 
 // Wire up button click listeners
 document.getElementById("homeBtn").addEventListener("click", () => {
-  window.location.href = "../index.html";
+  window.location.href = "/index.html";
 });
 document.getElementById("menuBtn").addEventListener("click", () => {
-  window.location.href = "../index.html";
+  window.location.href = "/index.html";
 });
 document.getElementById("listenBtn").addEventListener("click", listenToWord);
 document.getElementById("recordBtn").addEventListener("click", () => {

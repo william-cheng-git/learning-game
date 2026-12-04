@@ -77,7 +77,7 @@ function startGame() {
 
 function returnToMenu() {
   playPopSound();
-  window.location.href = "../index.html";
+  window.location.href = "/index.html";
 }
 
 function getFilteredPool() {
