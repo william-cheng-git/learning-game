@@ -1,0 +1,22 @@
+/* ==========================================================================
+   Tailwind CSS Input — 快樂學繁體字 (Kids Traditional Chinese Suite)
+   ========================================================================== */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom layer additions for shared design system */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply antialiased;
+  }
+}
+
+@layer components {
+  .tc-font {
+    font-family: var(--font-tc), 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  }
+}

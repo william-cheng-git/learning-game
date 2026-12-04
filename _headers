@@ -1,0 +1,14 @@
+/*
+  # Fix: Remove unrecognized Privacy Sandbox Permissions-Policy features
+  # that browsers flag as "Unrecognized feature" errors.
+  # These features (attribution-reporting, private-aggregation, join-ad-interest-group,
+  # run-ad-auction, browsing-topics) are ad/privacy-sandbox APIs not needed
+  # for a kids learning game and cause console warnings.
+
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), xr=()
+
+/*.html
+  X-Content-Type-Options: nosniff
