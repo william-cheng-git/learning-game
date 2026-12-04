@@ -77,9 +77,7 @@ function startGame() {
 
 function returnToMenu() {
   playPopSound();
-  state.screen = "welcome";
-  document.getElementById("gameScreen").classList.add("hidden");
-  document.getElementById("welcomeScreen").classList.remove("hidden");
+  window.location.href = "../index.html";
 }
 
 function getFilteredPool() {

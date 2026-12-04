@@ -63,6 +63,10 @@
 
   <!-- TOP HEADER BAR -->
   <header class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-lg border-4 border-sky-300 px-3 py-2 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+    <!-- Return to Main Page Button -->
+    <button id="btnHome" class="game-btn w-11 h-11 rounded-2xl bg-white/90 hover:bg-white border-2 border-amber-400 text-amber-700 flex items-center justify-center text-xl shadow-sm" title="回到主頁 (Home)">
+      🐼
+    </button>
     <!-- Brand & Title -->
     <div class="flex items-center gap-2.5">
       <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md border-2 border-white text-2xl sm:text-3xl float-anim">
@@ -918,6 +922,9 @@
         document.getElementById('btn-hint').addEventListener('click', () => this.showHint());
         document.getElementById('btn-new').addEventListener('click', () => this.regenerateSameLevel());
         document.getElementById('btn-next-level').addEventListener('click', () => this.advanceToNextLevel());
+        document.getElementById('btnHome').addEventListener('click', () => {
+          window.location.href = '../index.html';
+        });
 
         // Sound toggle
         document.getElementById('btn-sound').addEventListener('click', () => {

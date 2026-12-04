@@ -93,6 +93,11 @@
 </head>
 <body class="relative w-full h-full overflow-hidden">
 
+    <!-- Return to Main Page Button -->
+    <button id="btnHome" class="fixed top-4 left-4 z-50 btn-chunky bg-white/95 hover:bg-white border-4 border-amber-400 rounded-full px-3 py-2 flex items-center gap-2 font-bold text-amber-700 shadow-md" title="回到主頁 (Home)">
+      <span class="text-2xl">🐼</span>
+    </button>
+
     <!-- Main 60FPS HTML5 Game Canvas -->
     <canvas id="gameCanvas"></canvas>
 
@@ -1901,6 +1906,10 @@
             hudContainer.classList.add('hidden');
             levelUpBanner.classList.add('hidden');
             startScreen.classList.remove('hidden');
+        });
+
+        document.getElementById('btnHome').addEventListener('click', () => {
+            window.location.href = '../index.html';
         });
 
         document.getElementById('btnMute').addEventListener('click', (e) => {
