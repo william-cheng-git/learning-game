@@ -140,8 +140,8 @@ function renderQuestionUI() {
       hintBtn.disabled = false;
       hintBtn.className = "btn-3d bg-gradient-to-b from-orange-300 to-amber-400 border-4 border-orange-600 text-orange-950 rounded-3xl px-5 py-4 sm:px-6 sm:py-5 flex items-center gap-2.5 shadow-lg";
       hintBtnIcon.textContent = "🔍";
-      hintBtnTitle.textContent = "提示 2：左右半字提示";
-      hintBtnSub.textContent = "再按 H 看左右半字 (2/3)";
+      hintBtnTitle.textContent = "提示 2：顯示半字提示";
+      hintBtnSub.textContent = "左半或右半被遮蓋 (2/3)";
     } else if (state.hintLevel === 2) {
       hintBtn.disabled = false;
       hintBtn.className = "btn-3d bg-gradient-to-b from-rose-300 to-pink-400 border-4 border-rose-600 text-rose-950 rounded-3xl px-5 py-4 sm:px-6 sm:py-5 flex items-center gap-2.5 shadow-lg";
@@ -160,7 +160,6 @@ function renderQuestionUI() {
   const grid = document.getElementById("choicesGrid");
   grid.innerHTML = "";
   const showCardEmojis = state.hintLevel >= 3 || state.questionSolved;
-  const showCardHalves = state.hintLevel === 2;
 
   state.currentChoices.forEach((choice, index) => {
     const isWrong = state.wrongChoiceIds.has(choice.id);
@@ -188,22 +187,7 @@ function renderQuestionUI() {
 
     const focusClass = isFocused ? "choice-focused" : "";
 
-    // Determine display word for half-character hint (level 2)
-    let displayWord = choice.word;
-    let halfLabel = "";
-    if (showCardHalves) {
-      const isLeft = Math.random() < 0.5;
-      const mid = Math.ceil(choice.word.length / 2);
-      if (isLeft) {
-        displayWord = choice.word.slice(0, mid);
-        halfLabel = "左半";
-      } else {
-        displayWord = choice.word.slice(Math.floor(choice.word.length / 2));
-        halfLabel = "右半";
-      }
-    }
-
-    const charLen = displayWord.length;
+    const charLen = choice.word.length;
     const fontSizeClass =
       charLen === 1 ? "text-6xl sm:text-7xl" :
       charLen === 2 ? "text-4xl sm:text-5xl" :
@@ -216,13 +200,30 @@ function renderQuestionUI() {
       ${isCorrectAndSolved ? `<span class="absolute top-2 right-2.5 text-2xl sm:text-3xl">🌟</span>` : ""}
       ${isWrong ? `<span class="absolute top-2 right-2.5 text-xl sm:text-2xl">❌</span>` : ""}
       ${showCardEmojis ? `<div class="text-4xl sm:text-5xl mb-1.5 animate-pop-in select-none">${choice.emoji}</div>` : ""}
-      ${showCardHalves ? `<div class="text-xs sm:text-sm font-bold text-slate-500 mb-0.5 select-none">${halfLabel}</div>` : ""}
       <div class="tc-font ${fontSizeClass} font-black tracking-wide leading-tight my-1">
-        ${displayWord}
+        ${choice.word}
       </div>
     `;
     grid.appendChild(card);
   });
+
+  // Level 2 hint: show correct word with left or right half covered, next to the emoji icon
+  const hintWordDisplay = document.getElementById("hintWordDisplay");
+  if (!state.questionSolved && state.hintLevel >= 2) {
+    const word = state.currentWord.word;
+    const coverLeft = Math.random() < 0.5;
+    const coverCount = Math.ceil(word.length / 2);
+    let coveredWord;
+    if (coverLeft) {
+      coveredWord = "■".repeat(coverCount) + word.slice(coverCount);
+    } else {
+      coveredWord = word.slice(0, word.length - coverCount) + "■".repeat(coverCount);
+    }
+    hintWordDisplay.textContent = coveredWord;
+    hintWordDisplay.classList.remove("hidden");
+  } else {
+    hintWordDisplay.classList.add("hidden");
+  }
 }
 
 function advanceHintLevel() {
