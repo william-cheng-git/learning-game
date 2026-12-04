@@ -1821,6 +1821,13 @@
             if (e.key === 'Escape' && state.status === 'PLAYING') {
                 pauseGame();
             }
+            if (e.key === 'Enter') {
+                if (state.status === 'START' || state.status === 'GAMEOVER') {
+                    startGame();
+                } else if (state.status === 'PAUSED') {
+                    resumeGame();
+                }
+            }
         });
 
         window.addEventListener('keyup', (e) => {
