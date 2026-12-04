@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/shared-theme.css" />
   <link rel="stylesheet" href="../../css/styles.css" />
   <link rel="stylesheet" href="../../css/games/read-aloud.css" />
+</head>
 <body class="min-h-screen flex flex-col text-slate-800">
 
   <header class="bg-white/90 backdrop-blur-md border-b-4 border-emerald-300 px-6 py-4">
@@ -28,6 +29,16 @@
         <div class="bg-white/90 border-4 border-yellow-400 rounded-full px-3 py-1.5 flex items-center gap-1 shadow-sm">
           <span class="text-xl">⭐</span>
           <span id="scoreDisplay" class="tc-font font-extrabold text-lg text-amber-600">0</span>
+        </div>
+        <div class="bg-white/90 border-4 border-purple-300 rounded-full px-3 py-1.5 flex items-center gap-1 shadow-sm">
+          <span class="tc-font text-xs sm:text-sm font-bold text-purple-700 whitespace-nowrap">獎章收集盒：</span>
+          <div id="stickerShelf" class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-slate-300 text-lg" title="答對3題解鎖第一個獎章">⚪</span>
+            <span class="text-slate-300 text-lg">⚪</span>
+            <span class="text-slate-300 text-lg">⚪</span>
+            <span class="text-slate-300 text-lg">⚪</span>
+            <span class="text-slate-300 text-lg">⚪</span>
+          </div>
         </div>
         <button id="speedToggleBtn" class="btn-3d bg-teal-100 border-4 border-teal-400 text-teal-800 rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1">
           <span id="speedIcon">🐇</span><span class="tc-font" id="speedLabel">正常</span>
@@ -108,7 +119,3 @@
   <script type="module" src="../../js/games/read-aloud.js"></script>
 </body>
 </html>
-
-</head>
-
-<html></html>
