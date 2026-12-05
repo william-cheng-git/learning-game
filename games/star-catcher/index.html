@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Star Catcher Math Box</title>
-    <link rel="stylesheet" href="../../css/tailwind-build.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Custom Kid-Friendly Game Styles & Animations */
@@ -93,40 +93,29 @@
 </head>
 <body class="relative w-full h-full overflow-hidden">
 
-    <!-- Return to Main Page Button -->
-    <button id="btnHome" class="fixed top-4 left-4 z-50 btn-chunky bg-white/95 hover:bg-white border-4 border-amber-400 rounded-full px-3 py-2 flex items-center gap-2 font-bold text-amber-700 shadow-md" title="回到主頁 (Home)">
-      <span class="text-2xl">🐼</span>
-    </button>
-
     <!-- Main 60FPS HTML5 Game Canvas -->
     <canvas id="gameCanvas"></canvas>
 
     <!-- Dedicated Top-Layer Fireworks Canvas (above modals, click-through) -->
     <canvas id="fireworksCanvas"></canvas>
 
-    <!-- TOP HUD OVERLAY (Visible during gameplay) -->
+    <!-- 1-PLAYER TOP HUD OVERLAY (Visible during 1P gameplay) -->
     <div id="hudContainer" class="hidden absolute top-0 left-0 w-full z-20 p-2 sm:p-4 pointer-events-none flex flex-col gap-2 sm:gap-3">
-        
         <!-- Row 1: Level, Hearts, Star Progress, Audio/Pause Controls -->
         <div class="flex flex-wrap items-center justify-between gap-2 w-full max-w-5xl mx-auto">
-            
             <!-- Left Group: Level Badge & Hearts -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Level Pill -->
                 <div class="hud-pill rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-1.5 bg-gradient-to-r from-indigo-600/90 to-purple-600/90 border-indigo-300/40">
                     <span class="text-xs sm:text-sm uppercase tracking-wider text-indigo-200 font-bold">Level</span>
                     <span id="hudLevel" class="text-xl sm:text-2xl font-bold text-amber-300 drop-shadow">1</span>
                 </div>
 
                 <!-- Hearts Container (Starts with 3 hearts; displays numeric count when > 3) -->
-                <div id="hudHearts" class="hud-pill rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1" title="Hearts">
-                    <!-- Rendered dynamically via JS -->
-                </div>
+                <div id="hudHearts" class="hud-pill rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1" title="Hearts"></div>
             </div>
 
             <!-- Right Group: Star Progress Bar (0/10 to Level Up) & Action Buttons -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Stars Progress Pill -->
                 <div class="hud-pill rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2">
                     <span class="text-xl sm:text-2xl leading-none">⭐</span>
                     <div class="flex flex-col">
@@ -134,19 +123,16 @@
                             <span><span id="hudLevelStars">0</span>/10</span>
                             <span class="hidden md:inline text-slate-300 text-xs">(Total: <span id="hudTotalStars">0</span>)</span>
                         </div>
-                        <!-- Visual Progress Bar -->
                         <div class="w-20 sm:w-28 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600 mt-0.5">
                             <div id="hudStarBar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-300 rounded-full" style="width: 0%;"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Mute Button -->
                 <button id="btnMute" class="pointer-events-auto hud-pill hover:bg-slate-800 active:scale-95 transition rounded-2xl p-2 sm:p-2.5 text-xl sm:text-2xl leading-none flex items-center justify-center" aria-label="Toggle Sound">
                     🔊
                 </button>
 
-                <!-- Pause / Mode Menu Button -->
                 <button id="btnPause" class="pointer-events-auto hud-pill hover:bg-slate-800 active:scale-95 transition rounded-2xl p-2 sm:p-2.5 text-xl sm:text-2xl leading-none flex items-center justify-center" aria-label="Pause Game">
                     ⏸️
                 </button>
@@ -163,7 +149,70 @@
         </div>
     </div>
 
-    <!-- LEVEL UP CELEBRATION OVERLAY BANNER -->
+    <!-- 2-PLAYER SPLIT-SCREEN TOP HUD OVERLAY -->
+    <div id="hud2PContainer" class="hidden absolute top-0 left-0 w-full z-20 pointer-events-none">
+        <!-- Shared Center Controls (Mute & Pause) -->
+        <div class="fixed top-2 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 pointer-events-auto">
+            <button id="btnMute2P" class="hud-pill hover:bg-slate-800 active:scale-95 transition rounded-xl p-1.5 sm:p-2 text-base sm:text-lg leading-none flex items-center justify-center" aria-label="Toggle Sound">
+                🔊
+            </button>
+            <button id="btnPause2P" class="hud-pill hover:bg-slate-800 active:scale-95 transition rounded-xl p-1.5 sm:p-2 text-base sm:text-lg leading-none flex items-center justify-center" aria-label="Pause Game">
+                ⏸️
+            </button>
+        </div>
+
+        <div class="grid grid-cols-2 w-full">
+            <!-- Player 1 (Left Half) HUD -->
+            <div class="p-2 sm:p-3 pr-8 sm:pr-12 flex flex-col gap-1.5 sm:gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1.5">
+                        <span class="hud-pill rounded-xl px-2 py-1 text-xs sm:text-sm font-bold text-sky-300 border-sky-400/40">P1 (A/D)</span>
+                        <div class="hud-pill rounded-xl px-2.5 py-1 flex items-center gap-1 bg-indigo-600/90 border-indigo-300/40">
+                            <span class="text-[10px] sm:text-xs uppercase text-indigo-200 font-bold">Lv</span>
+                            <span id="hudP1Level" class="text-base sm:text-xl font-bold text-amber-300">1</span>
+                        </div>
+                        <div id="hudP1Hearts" class="hud-pill rounded-xl px-2 py-1 flex items-center gap-0.5"></div>
+                    </div>
+                    <div class="hud-pill rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+                        <span class="text-sm sm:text-base">⭐</span>
+                        <span class="text-xs sm:text-sm font-bold text-amber-200"><span id="hudP1LevelStars">0</span>/10</span>
+                        <span class="text-[11px] sm:text-xs text-slate-300">(<span id="hudP1TotalStars">0</span>)</span>
+                    </div>
+                </div>
+                <div class="w-full flex justify-center">
+                    <div id="questionCardP1" class="hud-pill rounded-2xl px-4 py-1.5 sm:px-6 sm:py-2 bg-slate-900/90 border-2 sm:border-4 border-sky-400/75 shadow-xl">
+                        <span id="questionTextP1" class="text-2xl sm:text-4xl font-bold tracking-wide text-white">2 + 3 = ?</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player 2 (Right Half) HUD -->
+            <div class="p-2 sm:p-3 pl-8 sm:pl-12 flex flex-col gap-1.5 sm:gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1.5">
+                        <span class="hud-pill rounded-xl px-2 py-1 text-xs sm:text-sm font-bold text-pink-300 border-pink-400/40">P2 (◀/▶)</span>
+                        <div class="hud-pill rounded-xl px-2.5 py-1 flex items-center gap-1 bg-purple-600/90 border-purple-300/40">
+                            <span class="text-[10px] sm:text-xs uppercase text-purple-200 font-bold">Lv</span>
+                            <span id="hudP2Level" class="text-base sm:text-xl font-bold text-amber-300">1</span>
+                        </div>
+                        <div id="hudP2Hearts" class="hud-pill rounded-xl px-2 py-1 flex items-center gap-0.5"></div>
+                    </div>
+                    <div class="hud-pill rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+                        <span class="text-sm sm:text-base">⭐</span>
+                        <span class="text-xs sm:text-sm font-bold text-amber-200"><span id="hudP2LevelStars">0</span>/10</span>
+                        <span class="text-[11px] sm:text-xs text-slate-300">(<span id="hudP2TotalStars">0</span>)</span>
+                    </div>
+                </div>
+                <div class="w-full flex justify-center">
+                    <div id="questionCardP2" class="hud-pill rounded-2xl px-4 py-1.5 sm:px-6 sm:py-2 bg-slate-900/90 border-2 sm:border-4 border-pink-400/75 shadow-xl">
+                        <span id="questionTextP2" class="text-2xl sm:text-4xl font-bold tracking-wide text-white">2 + 3 = ?</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1-PLAYER LEVEL UP CELEBRATION OVERLAY BANNER -->
     <div id="levelUpBanner" class="hidden fixed inset-0 z-30 pointer-events-none flex items-center justify-center px-4">
         <div class="bg-gradient-to-b from-amber-400 via-orange-500 to-pink-600 p-1.5 rounded-3xl shadow-[0_0_50px_rgba(251,191,36,0.85)] animate-pop">
             <div class="bg-slate-900/95 rounded-[20px] px-8 py-6 sm:px-12 sm:py-8 text-center border-2 border-amber-300/50">
@@ -181,50 +230,114 @@
         </div>
     </div>
 
+    <!-- 2-PLAYER SCOPED LEVEL UP BANNERS (Each strictly confined to its own half!) -->
+    <div id="levelUpBannerP1" class="hidden fixed top-0 left-0 w-1/2 h-full z-30 pointer-events-none flex items-center justify-center px-3">
+        <div class="bg-gradient-to-b from-sky-400 via-indigo-500 to-amber-500 p-1 rounded-3xl shadow-[0_0_35px_rgba(56,189,248,0.85)] animate-pop max-w-xs w-full">
+            <div class="bg-slate-900/95 rounded-[20px] px-4 py-5 text-center border-2 border-sky-300/50">
+                <div class="text-3xl sm:text-4xl mb-1">🚀🌟</div>
+                <div class="text-xs uppercase tracking-wider text-sky-300 font-bold">Player 1</div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">LEVEL UP!</h2>
+                <p id="levelUpSubtextP1" class="text-base sm:text-lg font-bold text-white mt-1">Level 2!</p>
+                <div id="levelUpHeartsTextP1" class="mt-2 inline-block bg-rose-500/20 border border-rose-400/50 text-rose-200 px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
+                    ❤️ +2 Hearts!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="levelUpBannerP2" class="hidden fixed top-0 right-0 w-1/2 h-full z-30 pointer-events-none flex items-center justify-center px-3">
+        <div class="bg-gradient-to-b from-pink-400 via-purple-500 to-amber-500 p-1 rounded-3xl shadow-[0_0_35px_rgba(244,114,182,0.85)] animate-pop max-w-xs w-full">
+            <div class="bg-slate-900/95 rounded-[20px] px-4 py-5 text-center border-2 border-pink-300/50">
+                <div class="text-3xl sm:text-4xl mb-1">🚀🌟</div>
+                <div class="text-xs uppercase tracking-wider text-pink-300 font-bold">Player 2</div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">LEVEL UP!</h2>
+                <p id="levelUpSubtextP2" class="text-base sm:text-lg font-bold text-white mt-1">Level 2!</p>
+                <div id="levelUpHeartsTextP2" class="mt-2 inline-block bg-rose-500/20 border border-rose-400/50 text-rose-200 px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
+                    ❤️ +2 Hearts!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2-PLAYER SCOPED OUT-OF-HEARTS OVERLAYS -->
+    <div id="eliminatedBannerP1" class="hidden fixed top-0 left-0 w-1/2 h-full z-25 pointer-events-none flex items-center justify-center px-3 bg-slate-950/45">
+        <div class="bg-slate-900/95 border-2 border-sky-400/60 rounded-2xl px-5 py-4 text-center shadow-xl">
+            <div class="text-3xl mb-1">🛸💫</div>
+            <div class="text-lg sm:text-xl font-bold text-sky-300">Player 1 Done!</div>
+            <div class="text-sm sm:text-base font-bold text-amber-300 mt-1">⭐ <span id="elimStarsP1">0</span> • Lv <span id="elimLevelP1">1</span></div>
+            <div class="text-xs text-slate-300 mt-1">Waiting for Player 2...</div>
+        </div>
+    </div>
+
+    <div id="eliminatedBannerP2" class="hidden fixed top-0 right-0 w-1/2 h-full z-25 pointer-events-none flex items-center justify-center px-3 bg-slate-950/45">
+        <div class="bg-slate-900/95 border-2 border-pink-400/60 rounded-2xl px-5 py-4 text-center shadow-xl">
+            <div class="text-3xl mb-1">🛸💫</div>
+            <div class="text-lg sm:text-xl font-bold text-pink-300">Player 2 Done!</div>
+            <div class="text-sm sm:text-base font-bold text-amber-300 mt-1">⭐ <span id="elimStarsP2">0</span> • Lv <span id="elimLevelP2">1</span></div>
+            <div class="text-xs text-slate-300 mt-1">Waiting for Player 1...</div>
+        </div>
+    </div>
+
     <!-- START SCREEN OVERLAY -->
     <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
-        <div class="max-w-lg w-full bg-slate-900/95 border-4 border-sky-400/60 rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
-            
-            <!-- Decorative Corner Stars -->
-            <div class="text-4xl sm:text-5xl mb-2 animate-float">🤖⭐🚀</div>
-            
-            <h1 class="text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-amber-300 to-emerald-300 leading-tight">
-                Star Catcher<br>Math Box
+        <div class="max-w-lg w-full bg-slate-900/95 border-4 border-sky-400/60 rounded-3xl p-5 sm:p-7 text-center shadow-2xl relative overflow-hidden">
+            <div class="text-3xl sm:text-4xl mb-1 animate-float">🤖⭐🚀</div>
+
+            <h1 class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-amber-300 to-emerald-300 leading-tight">
+                Star Catcher Math Box
             </h1>
-            
-            <p class="text-slate-300 text-base sm:text-lg mt-2 mb-5 font-medium">
+
+            <p class="text-slate-300 text-sm sm:text-base mt-1.5 mb-4 font-medium">
                 Move your Space Robo-Box to catch the right answer!
             </p>
 
+            <!-- 1 Player vs 2 Players Selector -->
+            <div class="mb-4 bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700">
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnPlayerMode1" data-players="1" class="player-count-btn py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-sky-500 text-slate-950 border-2 border-sky-200 shadow transition cursor-pointer">
+                        👤 1 Player
+                    </button>
+                    <button id="btnPlayerMode2" data-players="2" class="player-count-btn py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-slate-700 text-white border-2 border-transparent hover:bg-slate-600 transition cursor-pointer">
+                        👥 2 Players (Split)
+                    </button>
+                </div>
+                <p id="playerControlsHint" class="text-xs text-slate-300 mt-2">
+                    👤 <strong>1 Player:</strong> Drag, Mouse, or <strong>A / D</strong> &amp; <strong>◀ / ▶</strong> keys
+                </p>
+                <p class="text-[11px] text-sky-300/90 font-semibold mt-1">
+                    ⌨️ Shortcuts: <strong>◀ / ▶</strong> Switch Mode • <strong>Enter</strong> Start • <strong>P</strong> Pause
+                </p>
+            </div>
+
             <!-- How to Play Quick Visual Guide -->
-            <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-slate-800/80 rounded-2xl p-3 mb-4 border border-slate-700 text-xs sm:text-sm">
-                <div class="flex flex-col items-center gap-1">
-                    <span class="text-2xl">⭐</span>
+            <div class="grid grid-cols-3 gap-2 bg-slate-800/80 rounded-2xl p-2.5 mb-3.5 border border-slate-700 text-xs sm:text-sm">
+                <div class="flex flex-col items-center gap-0.5">
+                    <span class="text-xl">⭐</span>
                     <span class="text-amber-300 font-bold">Right Answer</span>
-                    <span class="text-slate-300">+1 Star (10 = Level Up!)</span>
+                    <span class="text-slate-300 text-xs">10 Stars = Level Up</span>
                 </div>
-                <div class="flex flex-col items-center gap-1 border-x border-slate-700 px-1">
-                    <span class="text-2xl">❤️</span>
+                <div class="flex flex-col items-center gap-0.5 border-x border-slate-700 px-1">
+                    <span class="text-xl">❤️</span>
                     <span class="text-rose-400 font-bold">3 Hearts</span>
-                    <span class="text-slate-300">Level up heals +2 ❤️</span>
+                    <span class="text-slate-300 text-xs">Level up heals +2 ❤️</span>
                 </div>
-                <div class="flex flex-col items-center gap-1">
-                    <span class="text-2xl">👆</span>
-                    <span class="text-sky-300 font-bold">Easy Controls</span>
-                    <span class="text-slate-300">Drag, Mouse, or ◀ ▶</span>
+                <div class="flex flex-col items-center gap-0.5">
+                    <span class="text-xl">🎮</span>
+                    <span class="text-sky-300 font-bold">2P Split</span>
+                    <span class="text-slate-300 text-xs">P1: A/D • P2: ◀/▶</span>
                 </div>
             </div>
 
             <!-- Historical Best Score Banner (Loaded from Cookie) -->
-            <div id="startBestScoreBox" class="mb-4 py-2 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/40 flex items-center justify-center gap-3 text-sm sm:text-base font-bold text-amber-200">
+            <div id="startBestScoreBox" class="mb-3.5 py-2 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/40 flex items-center justify-center gap-3 text-xs sm:text-sm font-bold text-amber-200">
                 <span>🏆 Best Score:</span>
                 <span><span id="startBestStars">0</span> ⭐</span>
                 <span class="text-amber-300/60">•</span>
                 <span>Level <span id="startBestLevel">1</span> 🚀</span>
             </div>
 
-            <!-- Parent / Kid Practice Mode Selector -->
-            <div class="mb-6 text-left bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700/80">
+            <!-- Operator Practice Mode Selector -->
+            <div class="mb-5 text-left bg-slate-800/60 p-3 rounded-2xl border border-slate-700/80">
                 <label class="block text-xs uppercase tracking-wider text-sky-300 font-bold mb-2 text-center">
                     Choose Math Mode
                 </label>
@@ -251,8 +364,8 @@
             </div>
 
             <!-- Big Start Button -->
-            <button id="btnStart" class="btn-chunky w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 text-slate-950 font-bold text-2xl sm:text-3xl tracking-wide cursor-pointer">
-                🚀 START GAME!
+            <button id="btnStart" class="btn-chunky w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 text-slate-950 font-bold text-2xl sm:text-3xl tracking-wide cursor-pointer">
+                🚀 START GAME! <span class="text-base sm:text-lg font-extrabold opacity-80">[Enter]</span>
             </button>
         </div>
     </div>
@@ -262,7 +375,7 @@
         <div class="max-w-md w-full bg-slate-900 border-4 border-amber-400/60 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
             <div class="text-5xl mb-2">⏸️🤖</div>
             <h2 class="text-3xl sm:text-4xl font-bold text-amber-300 mb-2">Game Paused</h2>
-            <p class="text-slate-300 mb-6">Take a breather, Space Explorer!</p>
+            <p class="text-slate-300 mb-6">Take a breather, Space Explorers! <span class="text-amber-300 font-semibold">(Press <strong>P</strong> to Resume)</span></p>
 
             <!-- Switch Mode Mid-Game -->
             <div class="mb-6 bg-slate-800/80 p-3 rounded-2xl border border-slate-700">
@@ -278,7 +391,7 @@
 
             <div class="flex flex-col gap-3">
                 <button id="btnResume" class="btn-chunky w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-bold text-xl sm:text-2xl cursor-pointer">
-                    ▶️ Keep Playing
+                    ▶️ Keep Playing <span class="text-sm sm:text-base font-extrabold opacity-80">[P / Enter]</span>
                 </button>
                 <button id="btnQuitToTitle" class="btn-chunky w-full py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg cursor-pointer">
                     🏠 Main Menu
@@ -289,53 +402,84 @@
 
     <!-- GAME OVER OVERLAY -->
     <div id="gameOverScreen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-        <div class="max-w-md w-full bg-slate-900 border-4 border-purple-400/70 rounded-3xl p-6 sm:p-8 text-center shadow-2xl animate-pop">
-            <div class="text-5xl sm:text-6xl mb-2">🛸💫🤖</div>
-            <h2 class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-pink-400">
+        <div class="max-w-lg w-full bg-slate-900 border-4 border-purple-400/70 rounded-3xl p-5 sm:p-7 text-center shadow-2xl animate-pop">
+            <div class="text-4xl sm:text-5xl mb-1.5">🛸💫🤖</div>
+            <h2 id="gameOverTitle" class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-pink-400">
                 Great Effort!
             </h2>
-            <p class="text-slate-300 text-base sm:text-lg mt-1 mb-6">
+            <p id="gameOverSubtitle" class="text-slate-300 text-sm sm:text-base mt-1 mb-4">
                 Your Space Box ran out of hearts, but you did awesome!
             </p>
 
-            <!-- Score Summary Cards -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
-                <div class="bg-slate-800/90 border-2 border-amber-400/40 rounded-2xl p-4">
-                    <div class="text-3xl mb-1">⭐</div>
+            <!-- 1-Player Score Summary Cards -->
+            <div id="singlePlayerScoreCards" class="grid grid-cols-2 gap-3 mb-4">
+                <div class="bg-slate-800/90 border-2 border-amber-400/40 rounded-2xl p-3.5">
+                    <div class="text-2xl mb-1">⭐</div>
                     <div id="finalTotalStars" class="text-3xl sm:text-4xl font-bold text-amber-300">0</div>
                     <div class="text-xs sm:text-sm text-slate-300 font-bold uppercase mt-1">Total Stars</div>
                 </div>
-                <div class="bg-slate-800/90 border-2 border-indigo-400/40 rounded-2xl p-4">
-                    <div class="text-3xl mb-1">🚀</div>
+                <div class="bg-slate-800/90 border-2 border-indigo-400/40 rounded-2xl p-3.5">
+                    <div class="text-2xl mb-1">🚀</div>
                     <div id="finalHighestLevel" class="text-3xl sm:text-4xl font-bold text-sky-300">1</div>
                     <div class="text-xs sm:text-sm text-slate-300 font-bold uppercase mt-1">Level Reached</div>
                 </div>
             </div>
 
+            <!-- 2-Player Comparison Score Cards -->
+            <div id="twoPlayerScoreCards" class="hidden grid grid-cols-2 gap-3 mb-4">
+                <div id="p1ResultCard" class="bg-slate-800/90 border-2 border-sky-400/50 rounded-2xl p-3">
+                    <div class="text-xs uppercase tracking-wider font-bold text-sky-300">Player 1 (A/D)</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-300 mt-1"><span id="finalP1Stars">0</span> ⭐</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-300 mt-0.5">Level <span id="finalP1Level">1</span> 🚀</div>
+                </div>
+                <div id="p2ResultCard" class="bg-slate-800/90 border-2 border-pink-400/50 rounded-2xl p-3">
+                    <div class="text-xs uppercase tracking-wider font-bold text-pink-300">Player 2 (◀/▶)</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-300 mt-1"><span id="finalP2Stars">0</span> ⭐</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-300 mt-0.5">Level <span id="finalP2Level">1</span> 🚀</div>
+                </div>
+            </div>
+
             <!-- Operation Accuracy Radar Chart Breakdown -->
-            <div class="mb-4 bg-slate-800/85 border border-slate-700 rounded-2xl p-3.5 text-left">
-                <div class="text-xs uppercase tracking-wider text-sky-300 font-bold mb-2.5 text-center">
+            <div class="mb-4 bg-slate-800/85 border border-slate-700 rounded-2xl p-3 text-left">
+                <div class="text-xs uppercase tracking-wider text-sky-300 font-bold mb-2 text-center">
                     Operation Accuracy Radar
                 </div>
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <canvas id="accuracyRadarCanvas" width="150" height="150" class="w-32 h-32 shrink-0"></canvas>
-                    <div id="accuracyLegend" class="w-full grid grid-cols-2 gap-2 text-xs sm:text-sm font-bold">
-                        <!-- Rendered dynamically via JS -->
+                <!-- 1-Player Single Radar Chart -->
+                <div id="singleRadarSection" class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <canvas id="accuracyRadarCanvas" width="140" height="140" class="w-28 h-28 shrink-0"></canvas>
+                    <div id="accuracyLegend" class="w-full grid grid-cols-2 gap-1.5 text-xs sm:text-sm font-bold"></div>
+                </div>
+                <!-- 2-Player Separated Radar Charts -->
+                <div id="twoPlayerRadarSection" class="hidden grid grid-cols-2 gap-2.5">
+                    <div class="bg-slate-900/75 border border-sky-400/35 rounded-xl p-2 flex flex-col items-center">
+                        <div class="text-[11px] uppercase tracking-wider font-bold text-sky-300 mb-1">Player 1</div>
+                        <canvas id="accuracyRadarCanvasP1" width="130" height="130" class="w-24 h-24 shrink-0"></canvas>
+                        <div id="accuracyLegendP1" class="w-full grid grid-cols-2 gap-1 text-[11px] font-bold mt-1.5"></div>
+                    </div>
+                    <div class="bg-slate-900/75 border border-pink-400/35 rounded-xl p-2 flex flex-col items-center">
+                        <div class="text-[11px] uppercase tracking-wider font-bold text-pink-300 mb-1">Player 2</div>
+                        <canvas id="accuracyRadarCanvasP2" width="130" height="130" class="w-24 h-24 shrink-0"></canvas>
+                        <div id="accuracyLegendP2" class="w-full grid grid-cols-2 gap-1 text-[11px] font-bold mt-1.5"></div>
                     </div>
                 </div>
             </div>
 
             <!-- Historical Best Record on Game Over -->
-            <div class="mb-6 py-2.5 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/40 text-amber-200 font-bold text-sm sm:text-base">
+            <div class="mb-5 py-2 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/40 text-amber-200 font-bold text-sm sm:text-base">
                 <div id="newRecordBadge" class="hidden text-amber-300 text-base sm:text-lg mb-0.5">🎉 NEW BEST SCORE! 🎉</div>
                 <div>
                     🏆 All-Time Best: <span id="gameOverBestStars">0</span> ⭐ • Level <span id="gameOverBestLevel">1</span> 🚀
                 </div>
             </div>
 
-            <button id="btnPlayAgain" class="btn-chunky w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 font-bold text-2xl sm:text-3xl cursor-pointer">
-                🔄 Play Again!
-            </button>
+            <div class="flex gap-2.5">
+                <button id="btnBackMenuFromOver" class="btn-chunky py-3.5 px-4 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg sm:text-xl cursor-pointer">
+                    🏠 Menu
+                </button>
+                <button id="btnPlayAgain" class="btn-chunky flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 font-bold text-xl sm:text-2xl cursor-pointer">
+                    🔄 Play Again! <span class="text-sm sm:text-base font-extrabold opacity-80">[Enter]</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -343,11 +487,11 @@
         /**
          * ============================================================================
          * STAR CATCHER MATH BOX - Kid-Friendly Adaptive Math Game (Age 6+)
-         * Single-file HTML5 Canvas + Web Audio API + Responsive UI
+         * Single-file HTML5 Canvas + Web Audio API + Responsive 1P & 2P Split-Screen UI
          * ============================================================================
          */
 
-        // --- 1. WEB AUDIO SYNTHESIZER (Zero external sound URLs needed) ---
+        // --- 1. WEB AUDIO SYNTHESIZER ---
         class SoundEffects {
             constructor() {
                 this.ctx = null;
@@ -371,14 +515,13 @@
                 return this.muted;
             }
 
-            // Cheerful ascending chime for catching the right number
             playCorrect() {
                 if (this.muted) return;
                 this.init();
                 if (!this.ctx) return;
 
                 const now = this.ctx.currentTime;
-                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                const notes = [523.25, 659.25, 783.99, 1046.50];
                 notes.forEach((freq, idx) => {
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
@@ -396,7 +539,6 @@
                 });
             }
 
-            // Gentle, soft "boing/oops" sound for wrong number (not scary)
             playWrong() {
                 if (this.muted) return;
                 this.init();
@@ -418,7 +560,6 @@
                 osc.stop(now + 0.32);
             }
 
-            // Fanfare arpeggio for Level Up!
             playLevelUp() {
                 if (this.muted) return;
                 this.init();
@@ -444,7 +585,6 @@
                 });
             }
 
-            // Gentle Game Over melody
             playGameOver() {
                 if (this.muted) return;
                 this.init();
@@ -477,7 +617,6 @@
         function setBestScoreCookie(bestData) {
             try {
                 const payload = encodeURIComponent(JSON.stringify(bestData));
-                // Store for 365 days across the site
                 const maxAgeSeconds = 60 * 60 * 24 * 365;
                 document.cookie = `${BEST_SCORE_COOKIE}=${payload}; max-age=${maxAgeSeconds}; path=/; SameSite=Lax`;
             } catch (err) {
@@ -568,7 +707,6 @@
                 let q = null;
                 let attempts = 0;
 
-                // Ensure we don't repeat the exact same question twice in a row
                 do {
                     q = this.createQuestionForLevel(level);
                     attempts++;
@@ -584,15 +722,12 @@
                 if (this.practiceMode !== 'adaptive') {
                     operator = this.practiceMode;
                 } else {
-                    // Adaptive operator unlocks by level
                     if (level === 1) {
                         operator = '+';
                     } else if (level === 2) {
                         operator = this.pickRandom(['+', '+', '-']);
                     } else if (level === 3) {
                         operator = this.pickRandom(['+', '-', '×']);
-                    } else if (level === 4) {
-                        operator = this.pickRandom(['+', '-', '×', '÷']);
                     } else {
                         operator = this.pickRandom(['+', '-', '×', '÷']);
                     }
@@ -602,19 +737,15 @@
 
                 if (operator === '+') {
                     if (level === 1) {
-                        // Simple addition: 1 to 5, sums up to 10
                         a = this.randInt(1, 5);
                         b = this.randInt(1, 5);
                     } else if (level === 2) {
-                        // Addition up to 15
                         a = this.randInt(2, 9);
                         b = this.randInt(1, Math.min(8, 15 - a));
                     } else if (level === 3) {
-                        // Addition up to 20
                         a = this.randInt(3, 12);
                         b = this.randInt(2, 20 - a);
                     } else {
-                        // Level 4+: Sums up to 20 + (level-4)*5 (capped at 40 for 6yo friendliness)
                         const maxSum = Math.min(40, 20 + (level - 4) * 5);
                         a = this.randInt(4, Math.floor(maxSum * 0.65));
                         b = this.randInt(2, maxSum - a);
@@ -625,15 +756,12 @@
 
                 if (operator === '-') {
                     if (level <= 2) {
-                        // Simple subtraction up to 10, non-negative
                         a = this.randInt(3, 10);
                         b = this.randInt(1, a - 1);
                     } else if (level === 3) {
-                        // Subtraction up to 15
                         a = this.randInt(5, 15);
                         b = this.randInt(1, a - 1);
                     } else {
-                        // Level 4+: Subtraction up to 20-30, always positive/zero result
                         const maxTop = Math.min(30, 16 + (level - 3) * 3);
                         a = this.randInt(6, maxTop);
                         b = this.randInt(1, a);
@@ -644,7 +772,6 @@
 
                 if (operator === '×') {
                     if (level <= 3) {
-                        // Introductory multiplication: multiplying by 1, 2, or 5
                         const multiplier = this.pickRandom([1, 2, 5]);
                         const other = this.randInt(1, 5);
                         if (Math.random() < 0.5) {
@@ -653,11 +780,9 @@
                             a = other; b = multiplier;
                         }
                     } else if (level === 4) {
-                        // Multiplication up to 5 x 5
                         a = this.randInt(1, 5);
                         b = this.randInt(2, 5);
                     } else {
-                        // Level 5+: Multiplication up to 6 x 6 or 10 x 3
                         const maxFactor = Math.min(8, 4 + Math.floor(level / 2));
                         a = this.randInt(2, maxFactor);
                         b = this.randInt(2, 5);
@@ -667,16 +792,13 @@
                 }
 
                 if (operator === '÷') {
-                    // Always exact whole-number division!
                     let divisor = 2;
                     let quotient = 2;
 
                     if (level <= 4) {
-                        // Dividing by 2 or 5 (e.g., 6 ÷ 2, 10 ÷ 5)
                         divisor = this.pickRandom([2, 5]);
                         quotient = this.randInt(1, 5);
                     } else {
-                        // Level 5+: Dividing by 2, 3, 4, or 5
                         divisor = this.pickRandom([2, 3, 4, 5]);
                         quotient = this.randInt(2, Math.min(8, 4 + Math.floor(level / 2)));
                     }
@@ -689,7 +811,6 @@
                 return { a: 2, b: 3, operator: '+', answer: 5, text: '2 + 3 = ?' };
             }
 
-            // Generate plausible, kid-friendly wrong answers near the real answer
             generateDistractor(correctAnswer, existingValues) {
                 const candidates = [];
                 for (let offset = -5; offset <= 5; offset++) {
@@ -716,58 +837,85 @@
         const fireworksCanvas = document.getElementById('fireworksCanvas');
         const fwCtx = fireworksCanvas.getContext('2d');
 
-        const STARTING_HEARTS = 3;  // Starts with 3 hearts as requested
-        const STARS_PER_LEVEL = 10; // 10 stars to level up
+        const STARTING_HEARTS = 3;
+        const STARS_PER_LEVEL = 10;
 
-        const state = {
-            status: 'START', // 'START', 'PLAYING', 'LEVEL_UP', 'PAUSED', 'GAMEOVER'
-            width: window.innerWidth || 800,
-            height: window.innerHeight || 600,
-            level: 1,
-            levelStars: 0,
-            totalStars: 0,
-            hearts: STARTING_HEARTS,
-            question: { a: 2, b: 3, operator: '+', answer: 5, text: '2 + 3 = ?' },
-
-            // Player Robo-Box state
-            box: {
-                x: 400,
-                targetX: 400,
-                y: 500,
-                width: 132,
-                height: 78,
-                vx: 0,
-                expression: 'happy', // 'happy', 'yay', 'oops'
-                expressionTimer: 0,
-                bounceOffset: 0
-            },
-
-            // Keyboard input flags
-            keys: {
-                left: false,
-                right: false
-            },
-
-            // Falling Number Orbs
-            bubbles: [],
-            spawnTimer: 0,
-            spawnsSinceCorrect: 0,
-
-            // Visual Polish: Background Stars, Confetti Particles, Floating Text, Screen Shake
-            bgStars: [],
-            particles: [],
-            fireworks: [],
-            floatingTexts: [],
-            shakeTimer: 0,
-            levelUpBannerTimer: 0,
-
-            // Per-operation accuracy tracking: { correct, total }
-            opStats: {
+        function createEmptyOpStats() {
+            return {
                 '+': { correct: 0, total: 0 },
                 '−': { correct: 0, total: 0 },
                 '×': { correct: 0, total: 0 },
                 '÷': { correct: 0, total: 0 }
-            }
+            };
+        }
+
+        function createPlayerState(id, label, themeColors) {
+            return {
+                id,
+                label,
+                themeColors,
+                active: true,
+                level: 1,
+                levelStars: 0,
+                totalStars: 0,
+                hearts: STARTING_HEARTS,
+                question: { a: 2, b: 3, operator: '+', answer: 5, text: '2 + 3 = ?' },
+                lastQuestionText: '',
+                laneLeft: 0,
+                laneWidth: 800,
+                box: {
+                    x: 400,
+                    targetX: 400,
+                    y: 500,
+                    width: 132,
+                    height: 78,
+                    expression: 'happy',
+                    expressionTimer: 0,
+                    bounceOffset: 0
+                },
+                bubbles: [],
+                spawnTimer: 0,
+                spawnsSinceCorrect: 0,
+                shakeTimer: 0,
+                levelUpBannerTimer: 0,
+                opStats: createEmptyOpStats()
+            };
+        }
+
+        const state = {
+            status: 'START', // 'START', 'PLAYING', 'PAUSED', 'GAMEOVER'
+            playerCount: 1,  // 1 or 2
+            width: window.innerWidth || 800,
+            height: window.innerHeight || 600,
+
+            players: [
+                createPlayerState(0, 'Player 1', {
+                    bodyTop: '#38bdf8',
+                    bodyBot: '#0284c7',
+                    border: '#e0f2fe',
+                    rim: '#fbbf24',
+                    eye: '#38bdf8'
+                }),
+                createPlayerState(1, 'Player 2', {
+                    bodyTop: '#f472b6',
+                    bodyBot: '#db2777',
+                    border: '#fce7f3',
+                    rim: '#fde047',
+                    eye: '#f472b6'
+                })
+            ],
+
+            keys: {
+                a: false,
+                d: false,
+                arrowLeft: false,
+                arrowRight: false
+            },
+
+            bgStars: [],
+            particles: [],
+            fireworks: [],
+            floatingTexts: []
         };
 
         const OPERATION_META = [
@@ -778,42 +926,37 @@
         ];
 
         function resetOpStats() {
-            state.opStats = {
-                '+': { correct: 0, total: 0 },
-                '−': { correct: 0, total: 0 },
-                '×': { correct: 0, total: 0 },
-                '÷': { correct: 0, total: 0 }
-            };
+            for (const p of state.players) {
+                p.opStats = createEmptyOpStats();
+            }
         }
 
-        function recordOperationAttempt(operatorSymbol, isCorrect) {
+        function recordOperationAttempt(player, operatorSymbol, isCorrect) {
             const normalizedOp = operatorSymbol === '-' ? '−' : operatorSymbol;
-            if (!state.opStats[normalizedOp]) {
-                state.opStats[normalizedOp] = { correct: 0, total: 0 };
+            if (!player.opStats[normalizedOp]) {
+                player.opStats[normalizedOp] = { correct: 0, total: 0 };
             }
-            state.opStats[normalizedOp].total += 1;
+            player.opStats[normalizedOp].total += 1;
             if (isCorrect) {
-                state.opStats[normalizedOp].correct += 1;
+                player.opStats[normalizedOp].correct += 1;
             }
         }
 
-        function renderOperationAccuracyRadarChart() {
-            const radarCanvas = document.getElementById('accuracyRadarCanvas');
-            const legendEl = document.getElementById('accuracyLegend');
+        function drawRadarForStats(radarCanvas, legendEl, opStats, strokeColor, fillColor, compact = false) {
             if (!radarCanvas || !legendEl) return;
 
             const rCtx = radarCanvas.getContext('2d');
             const size = radarCanvas.width;
             const cx = size / 2;
             const cy = size / 2;
-            const maxRadius = size * 0.36;
+            const maxRadius = size * 0.35;
             const axesCount = OPERATION_META.length;
 
             rCtx.clearRect(0, 0, size, size);
             legendEl.innerHTML = '';
 
             const items = OPERATION_META.map(meta => {
-                const stat = state.opStats[meta.symbol] || { correct: 0, total: 0 };
+                const stat = opStats[meta.symbol] || { correct: 0, total: 0 };
                 const accuracy = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : null;
                 return {
                     ...meta,
@@ -823,7 +966,6 @@
                 };
             });
 
-            // Helper to get coordinates along axis i at ratio (0..1)
             const getPoint = (axisIdx, ratio) => {
                 const angle = -Math.PI / 2 + (axisIdx * Math.PI * 2) / axesCount;
                 const dist = maxRadius * ratio;
@@ -833,7 +975,6 @@
                 };
             };
 
-            // Draw concentric radar web rings (25%, 50%, 75%, 100%)
             const rings = [0.25, 0.5, 0.75, 1];
             for (const ring of rings) {
                 rCtx.beginPath();
@@ -848,7 +989,6 @@
                 rCtx.stroke();
             }
 
-            // Draw radial spokes and axis labels
             for (let i = 0; i < axesCount; i++) {
                 const outerPt = getPoint(i, 1);
                 rCtx.beginPath();
@@ -858,15 +998,14 @@
                 rCtx.lineWidth = 1;
                 rCtx.stroke();
 
-                const labelPt = getPoint(i, 1.24);
-                rCtx.font = "700 14px 'Fredoka', sans-serif";
+                const labelPt = getPoint(i, 1.25);
+                rCtx.font = `700 ${compact ? 12 : 14}px 'Fredoka', sans-serif`;
                 rCtx.fillStyle = items[i].color;
                 rCtx.textAlign = 'center';
                 rCtx.textBaseline = 'middle';
                 rCtx.fillText(items[i].symbol, labelPt.x, labelPt.y);
             }
 
-            // Plot accuracy polygon (0% when unattempted so radar clearly reflects mastery)
             const hasAnyAttempt = items.some(item => item.total > 0);
             rCtx.beginPath();
             for (let i = 0; i < axesCount; i++) {
@@ -876,18 +1015,17 @@
                 else rCtx.lineTo(pt.x, pt.y);
             }
             rCtx.closePath();
-            rCtx.fillStyle = hasAnyAttempt ? 'rgba(56, 189, 248, 0.34)' : 'rgba(100, 116, 139, 0.16)';
+            rCtx.fillStyle = hasAnyAttempt ? fillColor : 'rgba(100, 116, 139, 0.16)';
             rCtx.fill();
             rCtx.lineWidth = 2.5;
-            rCtx.strokeStyle = hasAnyAttempt ? '#38bdf8' : '#64748b';
+            rCtx.strokeStyle = hasAnyAttempt ? strokeColor : '#64748b';
             rCtx.stroke();
 
-            // Draw vertex dots on each radar point
             for (let i = 0; i < axesCount; i++) {
                 const pctRatio = items[i].accuracy !== null ? items[i].accuracy / 100 : 0;
                 const pt = getPoint(i, pctRatio);
                 rCtx.beginPath();
-                rCtx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+                rCtx.arc(pt.x, pt.y, compact ? 3.2 : 4, 0, Math.PI * 2);
                 rCtx.fillStyle = items[i].color;
                 rCtx.fill();
                 rCtx.lineWidth = 1.5;
@@ -895,16 +1033,17 @@
                 rCtx.stroke();
             }
 
-            // Build legend showing each operation's accuracy percentage
             for (const item of items) {
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-2.5 py-1.5';
+                row.className = compact
+                    ? 'flex items-center justify-between bg-slate-950/80 border border-slate-700/70 rounded-lg px-1.5 py-1'
+                    : 'flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-2.5 py-1.5';
 
                 const left = document.createElement('div');
-                left.className = 'flex items-center gap-1.5';
+                left.className = 'flex items-center gap-1';
 
                 const dot = document.createElement('span');
-                dot.className = 'w-3 h-3 rounded-full inline-block shrink-0';
+                dot.className = compact ? 'w-2 h-2 rounded-full inline-block shrink-0' : 'w-3 h-3 rounded-full inline-block shrink-0';
                 dot.style.backgroundColor = item.color;
 
                 const sym = document.createElement('span');
@@ -917,7 +1056,7 @@
                 const pctText = document.createElement('span');
                 pctText.className = item.accuracy !== null ? 'text-slate-100' : 'text-slate-400';
                 pctText.textContent = item.accuracy !== null
-                    ? `${item.accuracy}% (${item.correct}/${item.total})`
+                    ? (compact ? `${item.accuracy}%` : `${item.accuracy}% (${item.correct}/${item.total})`)
                     : '—';
 
                 row.appendChild(left);
@@ -926,13 +1065,49 @@
             }
         }
 
-        // Vibrant Kid-Friendly Orb Palettes (All identical style so kid must solve math, not guess color!)
+        function renderOperationAccuracyRadarChart() {
+            const singleSection = document.getElementById('singleRadarSection');
+            const twoPlayerSection = document.getElementById('twoPlayerRadarSection');
+
+            if (state.playerCount === 1) {
+                singleSection.classList.remove('hidden');
+                twoPlayerSection.classList.add('hidden');
+                drawRadarForStats(
+                    document.getElementById('accuracyRadarCanvas'),
+                    document.getElementById('accuracyLegend'),
+                    state.players[0].opStats,
+                    '#38bdf8',
+                    'rgba(56, 189, 248, 0.34)',
+                    false
+                );
+            } else {
+                singleSection.classList.add('hidden');
+                twoPlayerSection.classList.remove('hidden');
+                drawRadarForStats(
+                    document.getElementById('accuracyRadarCanvasP1'),
+                    document.getElementById('accuracyLegendP1'),
+                    state.players[0].opStats,
+                    '#38bdf8',
+                    'rgba(56, 189, 248, 0.34)',
+                    true
+                );
+                drawRadarForStats(
+                    document.getElementById('accuracyRadarCanvasP2'),
+                    document.getElementById('accuracyLegendP2'),
+                    state.players[1].opStats,
+                    '#f472b6',
+                    'rgba(244, 114, 182, 0.34)',
+                    true
+                );
+            }
+        }
+
         const ORB_PALETTES = [
-            { top: '#38bdf8', mid: '#0284c7', border: '#e0f2fe', glow: 'rgba(56, 189, 248, 0.55)' }, // Sky Blue
-            { top: '#a78bfa', mid: '#7c3aed', border: '#ede9fe', glow: 'rgba(167, 139, 250, 0.55)' }, // Purple
-            { top: '#fb923c', mid: '#ea580c', border: '#ffedd5', glow: 'rgba(251, 146, 60, 0.55)' }, // Tangerine
-            { top: '#34d399', mid: '#059669', border: '#d1fae5', glow: 'rgba(52, 211, 153, 0.55)' }, // Mint Green
-            { top: '#f472b6', mid: '#db2777', border: '#fce7f3', glow: 'rgba(244, 114, 182, 0.55)' }  // Bubblegum Pink
+            { top: '#38bdf8', mid: '#0284c7', border: '#e0f2fe', glow: 'rgba(56, 189, 248, 0.55)' },
+            { top: '#a78bfa', mid: '#7c3aed', border: '#ede9fe', glow: 'rgba(167, 139, 250, 0.55)' },
+            { top: '#fb923c', mid: '#ea580c', border: '#ffedd5', glow: 'rgba(251, 146, 60, 0.55)' },
+            { top: '#34d399', mid: '#059669', border: '#d1fae5', glow: 'rgba(52, 211, 153, 0.55)' },
+            { top: '#f472b6', mid: '#db2777', border: '#fce7f3', glow: 'rgba(244, 114, 182, 0.55)' }
         ];
 
         // --- 4. RESPONSIVE RESIZING & BACKGROUND STARS ---
@@ -971,29 +1146,52 @@
             fireworksCanvas.style.height = h + 'px';
             fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            // Responsive Robo-Box dimensions
-            state.box.width = Math.max(106, Math.min(156, w * 0.22));
-            state.box.height = Math.round(state.box.width * 0.6);
-            state.box.y = h - state.box.height - Math.max(24, h * 0.045);
-
-            // Keep box safely inside screen bounds
-            const halfW = state.box.width / 2;
-            state.box.x = Math.max(halfW + 12, Math.min(w - halfW - 12, state.box.x));
-            state.box.targetX = Math.max(halfW + 12, Math.min(w - halfW - 12, state.box.targetX));
+            updatePlayerBounds(false);
 
             if (state.bgStars.length === 0) {
                 initBackgroundStars();
             }
         }
 
-        // Run initial sizing immediately
+        function updatePlayerBounds(resetCenter = false) {
+            const w = state.width;
+            const h = state.height;
+            const is2P = state.playerCount === 2;
+            const laneW = is2P ? w / 2 : w;
+
+            for (let i = 0; i < state.players.length; i++) {
+                const p = state.players[i];
+                p.laneLeft = is2P ? i * laneW : 0;
+                p.laneWidth = laneW;
+
+                p.box.width = is2P
+                    ? Math.max(76, Math.min(130, laneW * 0.28))
+                    : Math.max(106, Math.min(156, laneW * 0.22));
+                p.box.height = Math.round(p.box.width * 0.6);
+                p.box.y = h - p.box.height - Math.max(22, h * 0.042);
+
+                const halfW = p.box.width / 2;
+                const minX = p.laneLeft + halfW + 8;
+                const maxX = Math.max(minX, p.laneLeft + p.laneWidth - halfW - 8);
+
+                if (resetCenter) {
+                    const center = p.laneLeft + p.laneWidth / 2;
+                    p.box.x = center;
+                    p.box.targetX = center;
+                } else {
+                    p.box.x = Math.max(minX, Math.min(maxX, p.box.x));
+                    p.box.targetX = Math.max(minX, Math.min(maxX, p.box.targetX));
+                }
+            }
+        }
+
         resizeCanvas();
-        state.box.x = state.width / 2;
-        state.box.targetX = state.width / 2;
+        updatePlayerBounds(true);
         window.addEventListener('resize', resizeCanvas);
 
         // --- 5. HUD & UI ELEMENTS ---
         const hudContainer = document.getElementById('hudContainer');
+        const hud2PContainer = document.getElementById('hud2PContainer');
         const hudLevel = document.getElementById('hudLevel');
         const hudHearts = document.getElementById('hudHearts');
         const hudLevelStars = document.getElementById('hudLevelStars');
@@ -1007,116 +1205,144 @@
         const pauseScreen = document.getElementById('pauseScreen');
         const gameOverScreen = document.getElementById('gameOverScreen');
 
-        function renderHeartsHUD() {
-            hudHearts.innerHTML = '';
+        function renderHeartsInto(containerEl, heartsCount, compact = false) {
+            containerEl.innerHTML = '';
 
-            // When hearts exceed 3, show a single heart icon with the exact numeric count
-            if (state.hearts > STARTING_HEARTS) {
+            if (heartsCount > STARTING_HEARTS) {
                 const heartIcon = document.createElement('span');
-                heartIcon.className = 'text-lg sm:text-2xl leading-none';
+                heartIcon.className = compact ? 'text-sm sm:text-lg leading-none' : 'text-lg sm:text-2xl leading-none';
                 heartIcon.textContent = '❤️';
 
                 const countBadge = document.createElement('span');
-                countBadge.className = 'text-base sm:text-xl font-bold text-rose-300 leading-none ml-1';
-                countBadge.textContent = `× ${state.hearts}`;
+                countBadge.className = compact
+                    ? 'text-xs sm:text-base font-bold text-rose-300 leading-none ml-0.5'
+                    : 'text-base sm:text-xl font-bold text-rose-300 leading-none ml-1';
+                countBadge.textContent = `× ${heartsCount}`;
 
-                hudHearts.appendChild(heartIcon);
-                hudHearts.appendChild(countBadge);
+                containerEl.appendChild(heartIcon);
+                containerEl.appendChild(countBadge);
                 return;
             }
 
-            // For 0 to 3 hearts, display the 3 individual heart slots
             for (let i = 0; i < STARTING_HEARTS; i++) {
                 const span = document.createElement('span');
-                span.className = 'text-lg sm:text-2xl leading-none transition-transform duration-200';
-                if (i < state.hearts) {
+                span.className = compact
+                    ? 'text-sm sm:text-lg leading-none transition-transform duration-200'
+                    : 'text-lg sm:text-2xl leading-none transition-transform duration-200';
+                if (i < heartsCount) {
                     span.textContent = '❤️';
                 } else {
                     span.textContent = '🖤';
                     span.style.opacity = '0.45';
                 }
-                hudHearts.appendChild(span);
+                containerEl.appendChild(span);
             }
         }
 
         function updateHUD() {
-            hudLevel.textContent = state.level;
-            hudLevelStars.textContent = state.levelStars;
-            hudTotalStars.textContent = state.totalStars;
-            const pct = Math.min(100, (state.levelStars / STARS_PER_LEVEL) * 100);
-            hudStarBar.style.width = `${pct}%`;
-            renderHeartsHUD();
-        }
+            if (state.playerCount === 1) {
+                const p1 = state.players[0];
+                hudLevel.textContent = p1.level;
+                hudLevelStars.textContent = p1.levelStars;
+                hudTotalStars.textContent = p1.totalStars;
+                const pct = Math.min(100, (p1.levelStars / STARS_PER_LEVEL) * 100);
+                hudStarBar.style.width = `${pct}%`;
+                renderHeartsInto(hudHearts, p1.hearts, false);
+            } else {
+                const p1 = state.players[0];
+                const p2 = state.players[1];
 
-        function setNewQuestion() {
-            state.question = mathEngine.generateQuestion(state.level);
-            questionText.textContent = state.question.text;
+                document.getElementById('hudP1Level').textContent = p1.level;
+                document.getElementById('hudP1LevelStars').textContent = p1.levelStars;
+                document.getElementById('hudP1TotalStars').textContent = p1.totalStars;
+                renderHeartsInto(document.getElementById('hudP1Hearts'), p1.hearts, true);
 
-            // Trigger gentle pop-in animation on question card
-            questionCard.classList.remove('animate-pop');
-            void questionCard.offsetWidth;
-            questionCard.classList.add('animate-pop');
-
-            // Ensure at least one active falling orb has the new right answer so the player isn't stuck waiting
-            const hasCorrectOnScreen = state.bubbles.some(
-                b => b.value === state.question.answer && b.y < state.box.y - 80
-            );
-            if (!hasCorrectOnScreen) {
-                spawnBubble(true, -55);
+                document.getElementById('hudP2Level').textContent = p2.level;
+                document.getElementById('hudP2LevelStars').textContent = p2.levelStars;
+                document.getElementById('hudP2TotalStars').textContent = p2.totalStars;
+                renderHeartsInto(document.getElementById('hudP2Hearts'), p2.hearts, true);
             }
         }
 
-        // --- 6. FALLING NUMBER ORBS (Guaranteed Visible & Well-Spaced) ---
-        function getFallSpeed() {
-            // Gentle, kid-friendly base speed that scales smoothly with level
+        function setNewQuestionForPlayer(player) {
+            mathEngine.lastQuestionText = player.lastQuestionText;
+            player.question = mathEngine.generateQuestion(player.level);
+            player.lastQuestionText = player.question.text;
+
+            if (state.playerCount === 1) {
+                questionText.textContent = player.question.text;
+                questionCard.classList.remove('animate-pop');
+                void questionCard.offsetWidth;
+                questionCard.classList.add('animate-pop');
+            } else {
+                const qTextEl = document.getElementById(player.id === 0 ? 'questionTextP1' : 'questionTextP2');
+                const qCardEl = document.getElementById(player.id === 0 ? 'questionCardP1' : 'questionCardP2');
+                if (qTextEl) qTextEl.textContent = player.question.text;
+                if (qCardEl) {
+                    qCardEl.classList.remove('animate-pop');
+                    void qCardEl.offsetWidth;
+                    qCardEl.classList.add('animate-pop');
+                }
+            }
+
+            const hasCorrectOnScreen = player.bubbles.some(
+                b => b.value === player.question.answer && b.y < player.box.y - 80
+            );
+            if (!hasCorrectOnScreen) {
+                spawnBubbleForPlayer(player, true, -55);
+            }
+        }
+
+        // --- 6. FALLING NUMBER ORBS (Scoped per Player Lane) ---
+        function getFallSpeed(level) {
             const baseSpeed = Math.max(95, state.height * 0.165);
-            const levelBonus = (state.level - 1) * 13;
+            const levelBonus = (level - 1) * 13;
             return Math.min(state.height * 0.36, baseSpeed + levelBonus);
         }
 
-        function getSpawnInterval() {
-            // Steady stream of falling numbers (every ~1.25s at Level 1, down to ~0.85s at higher levels)
-            return Math.max(0.82, 1.32 - (state.level - 1) * 0.06);
+        function getSpawnInterval(level) {
+            return Math.max(0.82, 1.32 - (level - 1) * 0.06);
         }
 
-        function spawnBubble(forceCorrect = null, customStartY = null) {
-            const radius = Math.max(36, Math.min(44, state.width * 0.065));
-            const margin = radius + 24;
-            const minX = margin;
-            const maxX = Math.max(minX + 20, state.width - margin);
+        function spawnBubbleForPlayer(player, forceCorrect = null, customStartY = null) {
+            const is2P = state.playerCount === 2;
+            const radius = is2P
+                ? Math.max(26, Math.min(36, player.laneWidth * 0.085))
+                : Math.max(36, Math.min(44, player.laneWidth * 0.065));
+            const margin = radius + 16;
+            const minX = player.laneLeft + margin;
+            const maxX = Math.max(minX + 16, player.laneLeft + player.laneWidth - margin);
 
-            // Decide if this orb holds the right answer
             let isCorrect = false;
             if (forceCorrect !== null) {
                 isCorrect = forceCorrect;
             } else {
-                const activeCorrectCount = state.bubbles.filter(b => b.value === state.question.answer).length;
-                if (activeCorrectCount === 0 && state.spawnsSinceCorrect >= 2) {
+                const activeCorrectCount = player.bubbles.filter(b => b.value === player.question.answer).length;
+                if (activeCorrectCount === 0 && player.spawnsSinceCorrect >= 2) {
                     isCorrect = true;
                 } else {
                     isCorrect = Math.random() < 0.36;
                 }
             }
 
-            const existingValues = state.bubbles.map(b => b.value);
+            const existingValues = player.bubbles.map(b => b.value);
             const value = isCorrect
-                ? state.question.answer
-                : mathEngine.generateDistractor(state.question.answer, existingValues);
+                ? player.question.answer
+                : mathEngine.generateDistractor(player.question.answer, existingValues);
 
-            if (value === state.question.answer) {
-                state.spawnsSinceCorrect = 0;
+            if (value === player.question.answer) {
+                player.spawnsSinceCorrect = 0;
             } else {
-                state.spawnsSinceCorrect++;
+                player.spawnsSinceCorrect++;
             }
 
-            // Pick a horizontal position that doesn't overlap nearby orbs
             let x = minX + Math.random() * (maxX - minX);
             const startY = customStartY !== null ? customStartY : -radius - 12;
 
             for (let attempt = 0; attempt < 15; attempt++) {
                 const candidateX = minX + Math.random() * (maxX - minX);
-                const tooClose = state.bubbles.some(
-                    b => Math.abs(b.x - candidateX) < radius * 2.3 && Math.abs(b.y - startY) < radius * 2.5
+                const tooClose = player.bubbles.some(
+                    b => Math.abs(b.x - candidateX) < radius * 2.2 && Math.abs(b.y - startY) < radius * 2.4
                 );
                 if (!tooClose) {
                     x = candidateX;
@@ -1127,30 +1353,29 @@
             const palette = ORB_PALETTES[Math.floor(Math.random() * ORB_PALETTES.length)];
             const speedVariance = 0.92 + Math.random() * 0.16;
 
-            state.bubbles.push({
+            player.bubbles.push({
                 x,
                 y: startY,
                 radius,
                 value,
-                vy: getFallSpeed() * speedVariance,
+                vy: getFallSpeed(player.level) * speedVariance,
                 wobblePhase: Math.random() * Math.PI * 2,
-                wobbleAmp: 12 + Math.random() * 10,
+                wobbleAmp: is2P ? 7 + Math.random() * 6 : 12 + Math.random() * 10,
                 palette
             });
         }
 
-        // Spawn an immediate wave of 4 staggered numbers so the kid sees numbers right away
-        function spawnInitialWave() {
-            state.bubbles = [];
-            state.spawnsSinceCorrect = 0;
+        function spawnInitialWaveForPlayer(player) {
+            player.bubbles = [];
+            player.spawnsSinceCorrect = 0;
 
             const correctSlot = Math.floor(Math.random() * 4);
-            const yOffsets = [45, -75, -195, -315]; // First orb starts clearly visible near the top!
+            const yOffsets = [45, -75, -195, -315];
 
             for (let i = 0; i < 4; i++) {
-                spawnBubble(i === correctSlot, yOffsets[i]);
+                spawnBubbleForPlayer(player, i === correctSlot, yOffsets[i]);
             }
-            state.spawnTimer = getSpawnInterval() * 0.85;
+            player.spawnTimer = getSpawnInterval(player.level) * 0.85;
         }
 
         // --- 7. PARTICLES & FLOATING FEEDBACK TEXT ---
@@ -1167,8 +1392,7 @@
                     color: colors[Math.floor(Math.random() * colors.length)],
                     alpha: 1,
                     life: 0.65 + Math.random() * 0.35,
-                    maxLife: 1.0,
-                    isStar: Math.random() < 0.45
+                    maxLife: 1.0
                 });
             }
         }
@@ -1232,101 +1456,142 @@
         }
 
         // --- 8. GAME FLOW: START, CATCH, LEVEL UP, GAME OVER ---
+        function hideAllInGameOverlays() {
+            levelUpBanner.classList.add('hidden');
+            document.getElementById('levelUpBannerP1').classList.add('hidden');
+            document.getElementById('levelUpBannerP2').classList.add('hidden');
+            document.getElementById('eliminatedBannerP1').classList.add('hidden');
+            document.getElementById('eliminatedBannerP2').classList.add('hidden');
+        }
+
         function startGame() {
             sfx.init();
             resizeCanvas();
+            updatePlayerBounds(true);
 
-            state.level = 1;
-            state.levelStars = 0;
-            state.totalStars = 0;
-            state.hearts = STARTING_HEARTS;
             state.particles = [];
             state.floatingTexts = [];
-            state.shakeTimer = 0;
-            state.levelUpBannerTimer = 0;
+            resetMovementKeys();
             resetOpStats();
-            state.box.x = state.width / 2;
-            state.box.targetX = state.width / 2;
-            state.box.expression = 'happy';
-            state.box.expressionTimer = 0;
 
-            levelUpBanner.classList.add('hidden');
+            hideAllInGameOverlays();
             startScreen.classList.add('hidden');
             pauseScreen.classList.add('hidden');
             gameOverScreen.classList.add('hidden');
-            hudContainer.classList.remove('hidden');
 
-            state.question = mathEngine.generateQuestion(state.level);
-            questionText.textContent = state.question.text;
+            if (state.playerCount === 1) {
+                hudContainer.classList.remove('hidden');
+                hud2PContainer.classList.add('hidden');
+            } else {
+                hudContainer.classList.add('hidden');
+                hud2PContainer.classList.remove('hidden');
+            }
+
+            for (let i = 0; i < state.players.length; i++) {
+                const p = state.players[i];
+                p.active = (i < state.playerCount);
+                p.level = 1;
+                p.levelStars = 0;
+                p.totalStars = 0;
+                p.hearts = STARTING_HEARTS;
+                p.lastQuestionText = '';
+                p.shakeTimer = 0;
+                p.levelUpBannerTimer = 0;
+                p.box.expression = 'happy';
+                p.box.expressionTimer = 0;
+                p.box.bounceOffset = 0;
+
+                if (p.active) {
+                    setNewQuestionForPlayer(p);
+                    spawnInitialWaveForPlayer(p);
+                } else {
+                    p.bubbles = [];
+                }
+            }
 
             updateHUD();
-            spawnInitialWave();
             state.status = 'PLAYING';
         }
 
-        function triggerLevelUp() {
-            state.level += 1;
-            state.levelStars = 0;
+        function triggerLevelUpForPlayer(player) {
+            player.level += 1;
+            player.levelStars = 0;
+            player.hearts += 2;
 
-            // Recover 2 hearts upon entering the next level
-            state.hearts += 2;
-
-            // Clear old bubbles, pause gameplay during Level Up banner, and celebrate
-            state.bubbles = [];
-            state.status = 'LEVEL_UP';
+            player.bubbles = [];
+            player.levelUpBannerTimer = 2.4;
             sfx.playLevelUp();
 
-            document.getElementById('levelUpSubtext').textContent = `Welcome to Level ${state.level}!`;
-            document.getElementById('levelUpHeartsText').textContent = `❤️ +2 Hearts Restored! (Total: ${state.hearts})`;
+            if (state.playerCount === 1) {
+                document.getElementById('levelUpSubtext').textContent = `Welcome to Level ${player.level}!`;
+                document.getElementById('levelUpHeartsText').textContent = `❤️ +2 Hearts Restored! (Total: ${player.hearts})`;
+                levelUpBanner.classList.remove('hidden');
 
-            levelUpBanner.classList.remove('hidden');
-            state.levelUpBannerTimer = 2.4;
+                spawnParticles(state.width * 0.3, state.height * 0.4, ['#fbbf24', '#38bdf8', '#34d399', '#f472b6'], 30);
+                spawnParticles(state.width * 0.7, state.height * 0.4, ['#fbbf24', '#a78bfa', '#fb923c', '#34d399'], 30);
+            } else {
+                const suffix = player.id === 0 ? 'P1' : 'P2';
+                document.getElementById(`levelUpSubtext${suffix}`).textContent = `Welcome to Level ${player.level}!`;
+                document.getElementById(`levelUpHeartsText${suffix}`).textContent = `❤️ +2 Hearts! (Total: ${player.hearts})`;
+                document.getElementById(`levelUpBanner${suffix}`).classList.remove('hidden');
 
-            // Big celebratory fireworks across the screen
-            spawnParticles(state.width * 0.3, state.height * 0.4, ['#fbbf24', '#38bdf8', '#34d399', '#f472b6'], 35);
-            spawnParticles(state.width * 0.7, state.height * 0.4, ['#fbbf24', '#a78bfa', '#fb923c', '#34d399'], 35);
+                const laneCenter = player.laneLeft + player.laneWidth * 0.5;
+                spawnParticles(laneCenter, state.height * 0.42, ['#fbbf24', '#38bdf8', '#34d399', '#f472b6'], 35);
+            }
 
             updateHUD();
-            setNewQuestion();
-            spawnInitialWave();
+            setNewQuestionForPlayer(player);
+            spawnInitialWaveForPlayer(player);
         }
 
-        function handleBubbleCatch(bubble) {
-            const isCorrect = bubble.value === state.question.answer;
-            recordOperationAttempt(state.question.operator, isCorrect);
+        function handleBubbleCatchForPlayer(player, bubble) {
+            const isCorrect = bubble.value === player.question.answer;
+            recordOperationAttempt(player, player.question.operator, isCorrect);
 
             if (isCorrect) {
-                // Correct Number Caught!
                 sfx.playCorrect();
-                state.levelStars += 1;
-                state.totalStars += 1;
-                state.box.expression = 'yay';
-                state.box.expressionTimer = 0.75;
-                state.box.bounceOffset = 12;
+                player.levelStars += 1;
+                player.totalStars += 1;
+                player.box.expression = 'yay';
+                player.box.expressionTimer = 0.75;
+                player.box.bounceOffset = 12;
 
-                spawnParticles(bubble.x, bubble.y, ['#fde047', '#fbbf24', '#34d399', '#38bdf8'], 26);
+                spawnParticles(bubble.x, bubble.y, ['#fde047', '#fbbf24', '#34d399', '#38bdf8'], 24);
                 spawnFloatingText(bubble.x, bubble.y - 20, '+1 ⭐', '#fde047');
 
-                if (state.levelStars >= STARS_PER_LEVEL) {
-                    triggerLevelUp();
+                if (player.levelStars >= STARS_PER_LEVEL) {
+                    triggerLevelUpForPlayer(player);
                 } else {
                     updateHUD();
-                    setNewQuestion();
+                    setNewQuestionForPlayer(player);
                 }
             } else {
-                // Wrong Number Caught!
                 sfx.playWrong();
-                state.hearts = Math.max(0, state.hearts - 1);
-                state.box.expression = 'oops';
-                state.box.expressionTimer = 0.8;
-                state.shakeTimer = 0.35;
+                player.hearts = Math.max(0, player.hearts - 1);
+                player.box.expression = 'oops';
+                player.box.expressionTimer = 0.8;
+                player.shakeTimer = 0.35;
 
                 spawnParticles(bubble.x, bubble.y, ['#fb7185', '#f43f5e', '#fda4af'], 18);
                 spawnFloatingText(bubble.x, bubble.y - 20, '-1 ❤️', '#fb7185');
                 updateHUD();
 
-                if (state.hearts <= 0) {
-                    triggerGameOver();
+                if (player.hearts <= 0) {
+                    player.active = false;
+                    player.bubbles = [];
+
+                    if (state.playerCount === 2) {
+                        const suffix = player.id === 0 ? 'P1' : 'P2';
+                        document.getElementById(`elimStars${suffix}`).textContent = player.totalStars;
+                        document.getElementById(`elimLevel${suffix}`).textContent = player.level;
+                        document.getElementById(`eliminatedBanner${suffix}`).classList.remove('hidden');
+                        document.getElementById(`levelUpBanner${suffix}`).classList.add('hidden');
+                    }
+
+                    const anyPlayerStillActive = state.players.some(p => p.active);
+                    if (!anyPlayerStillActive) {
+                        triggerGameOver();
+                    }
                 }
             }
         }
@@ -1335,28 +1600,64 @@
             state.status = 'GAMEOVER';
             sfx.playGameOver();
             hudContainer.classList.add('hidden');
-            levelUpBanner.classList.add('hidden');
+            hud2PContainer.classList.add('hidden');
+            hideAllInGameOverlays();
+
+            const p1 = state.players[0];
+            const p2 = state.players[1];
+            const runBestStars = state.playerCount === 1
+                ? p1.totalStars
+                : Math.max(p1.totalStars, p2.totalStars);
+            const runBestLevel = state.playerCount === 1
+                ? p1.level
+                : Math.max(p1.level, p2.level);
 
             const prevBest = { ...bestScore };
-            updateBestScoreFromRun(state.totalStars, state.level);
-            const brokeRecord = (state.totalStars > 0) && (
-                state.totalStars > prevBest.stars ||
-                (state.totalStars === prevBest.stars && state.level > prevBest.level)
+            updateBestScoreFromRun(runBestStars, runBestLevel);
+            const brokeRecord = (runBestStars > 0) && (
+                runBestStars > prevBest.stars ||
+                (runBestStars === prevBest.stars && runBestLevel > prevBest.level)
             );
 
             if (brokeRecord) {
                 playRecordFireworks();
             }
 
-            document.getElementById('finalTotalStars').textContent = state.totalStars;
-            document.getElementById('finalHighestLevel').textContent = state.level;
+            if (state.playerCount === 1) {
+                document.getElementById('gameOverTitle').textContent = 'Great Effort!';
+                document.getElementById('gameOverSubtitle').textContent = 'Your Space Box ran out of hearts, but you did awesome!';
+                document.getElementById('singlePlayerScoreCards').classList.remove('hidden');
+                document.getElementById('twoPlayerScoreCards').classList.add('hidden');
+
+                document.getElementById('finalTotalStars').textContent = p1.totalStars;
+                document.getElementById('finalHighestLevel').textContent = p1.level;
+            } else {
+                document.getElementById('singlePlayerScoreCards').classList.add('hidden');
+                document.getElementById('twoPlayerScoreCards').classList.remove('hidden');
+
+                document.getElementById('finalP1Stars').textContent = p1.totalStars;
+                document.getElementById('finalP1Level').textContent = p1.level;
+                document.getElementById('finalP2Stars').textContent = p2.totalStars;
+                document.getElementById('finalP2Level').textContent = p2.level;
+
+                if (p1.totalStars > p2.totalStars) {
+                    document.getElementById('gameOverTitle').textContent = '🏆 Player 1 Wins!';
+                    document.getElementById('gameOverSubtitle').textContent = 'Awesome teamwork and super math skills from both players!';
+                } else if (p2.totalStars > p1.totalStars) {
+                    document.getElementById('gameOverTitle').textContent = '🏆 Player 2 Wins!';
+                    document.getElementById('gameOverSubtitle').textContent = 'Awesome teamwork and super math skills from both players!';
+                } else {
+                    document.getElementById('gameOverTitle').textContent = '🤝 Super Tie Game!';
+                    document.getElementById('gameOverSubtitle').textContent = 'Both Space Explorers tied with the exact same stars!';
+                }
+            }
+
             renderOperationAccuracyRadarChart();
             gameOverScreen.classList.remove('hidden');
         }
 
         // --- 9. UPDATE & RENDER LOOP (60 FPS) ---
         function update(dt) {
-            // Update celebratory fireworks even during Game Over screen
             for (let i = state.fireworks.length - 1; i >= 0; i--) {
                 const fw = state.fireworks[i];
                 fw.trail.push({ x: fw.x, y: fw.y, alpha: fw.alpha * 0.55 });
@@ -1366,7 +1667,7 @@
                 fw.x += fw.vx * dt;
                 fw.y += fw.vy * dt;
                 fw.vx *= 0.985;
-                fw.vy = fw.vy * 0.985 + 160 * dt; // gentle gravity arc
+                fw.vy = fw.vy * 0.985 + 160 * dt;
                 fw.life -= dt;
                 fw.alpha = Math.max(0, fw.life / fw.maxLife);
                 if (fw.life <= 0) {
@@ -1374,98 +1675,113 @@
                 }
             }
 
-            // While showing the Level Up banner, pause falling numbers/collisions and count down the banner
-            if (state.status === 'LEVEL_UP') {
-                if (state.levelUpBannerTimer > 0) {
-                    state.levelUpBannerTimer -= dt;
-                    if (state.levelUpBannerTimer <= 0) {
-                        levelUpBanner.classList.add('hidden');
-                        state.status = 'PLAYING';
-                    }
-                }
-                return;
-            }
-
             if (state.status !== 'PLAYING') return;
 
-            // Screen shake decay
-            if (state.shakeTimer > 0) {
-                state.shakeTimer = Math.max(0, state.shakeTimer - dt);
-            }
+            for (let idx = 0; idx < state.players.length; idx++) {
+                const player = state.players[idx];
+                if (!player.active) continue;
 
-            // Robo-Box expression & bounce recovery
-            if (state.box.expressionTimer > 0) {
-                state.box.expressionTimer -= dt;
-                if (state.box.expressionTimer <= 0) {
-                    state.box.expression = 'happy';
-                }
-            }
-            if (state.box.bounceOffset > 0) {
-                state.box.bounceOffset = Math.max(0, state.box.bounceOffset - dt * 45);
-            }
-
-            // Keyboard movement updates targetX smoothly
-            const keySpeed = Math.max(540, state.width * 0.78);
-            if (state.keys.left) {
-                state.box.targetX -= keySpeed * dt;
-            }
-            if (state.keys.right) {
-                state.box.targetX += keySpeed * dt;
-            }
-
-            // Clamp targetX inside screen edges
-            const halfW = state.box.width / 2;
-            state.box.targetX = Math.max(halfW + 10, Math.min(state.width - halfW - 10, state.box.targetX));
-
-            // Smooth spring interpolation toward targetX
-            const lerpFactor = 1 - Math.pow(0.0008, dt);
-            state.box.x += (state.box.targetX - state.box.x) * lerpFactor;
-
-            // Spawn new falling number orbs
-            state.spawnTimer -= dt;
-            if (state.spawnTimer <= 0) {
-                spawnBubble();
-                state.spawnTimer = getSpawnInterval();
-            }
-
-            // Update falling bubbles & check collision with Robo-Box
-            const boxLeft = state.box.x - halfW + 6;
-            const boxRight = state.box.x + halfW - 6;
-            const boxTop = state.box.y + state.box.bounceOffset;
-            const boxBottom = boxTop + state.box.height;
-
-            for (let i = state.bubbles.length - 1; i >= 0; i--) {
-                const b = state.bubbles[i];
-                b.y += b.vy * dt;
-                b.wobblePhase += dt * 2.2;
-
-                const visualX = b.x + Math.sin(b.wobblePhase) * b.wobbleAmp;
-
-                // Circle-to-Rectangle collision detection
-                const closestX = Math.max(boxLeft, Math.min(visualX, boxRight));
-                const closestY = Math.max(boxTop, Math.min(b.y, boxBottom));
-                const dx = visualX - closestX;
-                const dy = b.y - closestY;
-
-                if (dx * dx + dy * dy <= (b.radius * 0.92) * (b.radius * 0.92)) {
-                    state.bubbles.splice(i, 1);
-                    handleBubbleCatch(b);
-                    if (state.status !== 'PLAYING') return;
+                // Pause only this player's falling numbers & collisions while their Level Up banner is active
+                if (player.levelUpBannerTimer > 0) {
+                    player.levelUpBannerTimer -= dt;
+                    if (player.levelUpBannerTimer <= 0) {
+                        player.levelUpBannerTimer = 0;
+                        if (state.playerCount === 1) {
+                            levelUpBanner.classList.add('hidden');
+                        } else {
+                            document.getElementById(player.id === 0 ? 'levelUpBannerP1' : 'levelUpBannerP2').classList.add('hidden');
+                        }
+                    }
                     continue;
                 }
 
-                // Remove orb once it falls safely off the bottom of the screen
-                if (b.y - b.radius > state.height + 30) {
-                    state.bubbles.splice(i, 1);
+                if (player.shakeTimer > 0) {
+                    player.shakeTimer = Math.max(0, player.shakeTimer - dt);
+                }
+
+                if (player.box.expressionTimer > 0) {
+                    player.box.expressionTimer -= dt;
+                    if (player.box.expressionTimer <= 0) {
+                        player.box.expression = 'happy';
+                    }
+                }
+                if (player.box.bounceOffset > 0) {
+                    player.box.bounceOffset = Math.max(0, player.box.bounceOffset - dt * 45);
+                }
+
+                const keySpeed = Math.max(460, player.laneWidth * 0.85);
+                if (state.playerCount === 1) {
+                    if (state.keys.a || state.keys.arrowLeft) {
+                        player.box.targetX -= keySpeed * dt;
+                    }
+                    if (state.keys.d || state.keys.arrowRight) {
+                        player.box.targetX += keySpeed * dt;
+                    }
+                } else if (player.id === 0) {
+                    if (state.keys.a) {
+                        player.box.targetX -= keySpeed * dt;
+                    }
+                    if (state.keys.d) {
+                        player.box.targetX += keySpeed * dt;
+                    }
+                } else {
+                    if (state.keys.arrowLeft) {
+                        player.box.targetX -= keySpeed * dt;
+                    }
+                    if (state.keys.arrowRight) {
+                        player.box.targetX += keySpeed * dt;
+                    }
+                }
+
+                const halfW = player.box.width / 2;
+                const minX = player.laneLeft + halfW + 8;
+                const maxX = Math.max(minX, player.laneLeft + player.laneWidth - halfW - 8);
+                player.box.targetX = Math.max(minX, Math.min(maxX, player.box.targetX));
+
+                const lerpFactor = 1 - Math.pow(0.0008, dt);
+                player.box.x += (player.box.targetX - player.box.x) * lerpFactor;
+
+                player.spawnTimer -= dt;
+                if (player.spawnTimer <= 0) {
+                    spawnBubbleForPlayer(player);
+                    player.spawnTimer = getSpawnInterval(player.level);
+                }
+
+                const boxLeft = player.box.x - halfW + 6;
+                const boxRight = player.box.x + halfW - 6;
+                const boxTop = player.box.y + player.box.bounceOffset;
+                const boxBottom = boxTop + player.box.height;
+
+                for (let i = player.bubbles.length - 1; i >= 0; i--) {
+                    const b = player.bubbles[i];
+                    b.y += b.vy * dt;
+                    b.wobblePhase += dt * 2.2;
+
+                    const visualX = b.x + Math.sin(b.wobblePhase) * b.wobbleAmp;
+
+                    const closestX = Math.max(boxLeft, Math.min(visualX, boxRight));
+                    const closestY = Math.max(boxTop, Math.min(b.y, boxBottom));
+                    const dx = visualX - closestX;
+                    const dy = b.y - closestY;
+
+                    if (dx * dx + dy * dy <= (b.radius * 0.92) * (b.radius * 0.92)) {
+                        player.bubbles.splice(i, 1);
+                        handleBubbleCatchForPlayer(player, b);
+                        if (state.status !== 'PLAYING' || !player.active || player.levelUpBannerTimer > 0) break;
+                        continue;
+                    }
+
+                    if (b.y - b.radius > state.height + 30) {
+                        player.bubbles.splice(i, 1);
+                    }
                 }
             }
 
-            // Update confetti particles
             for (let i = state.particles.length - 1; i >= 0; i--) {
                 const p = state.particles[i];
                 p.x += p.vx * dt;
                 p.y += p.vy * dt;
-                p.vy += 420 * dt; // gentle gravity
+                p.vy += 420 * dt;
                 p.life -= dt;
                 p.alpha = Math.max(0, p.life / p.maxLife);
                 if (p.life <= 0) {
@@ -1473,7 +1789,6 @@
                 }
             }
 
-            // Update floating score/heart popups
             for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
                 const ft = state.floatingTexts[i];
                 ft.y -= 65 * dt;
@@ -1488,7 +1803,6 @@
         function drawBackground(timeSec) {
             ctx.clearRect(0, 0, state.width, state.height);
 
-            // Twinkling space stars
             for (const s of state.bgStars) {
                 const twinkle = 0.55 + 0.45 * Math.sin(timeSec * s.twinkleSpeed + s.phase);
                 ctx.beginPath();
@@ -1497,26 +1811,43 @@
                 ctx.fill();
             }
 
-            // Soft horizon nebula glow at bottom
             const floorGrad = ctx.createLinearGradient(0, state.height - 130, 0, state.height);
             floorGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
             floorGrad.addColorStop(1, 'rgba(56, 189, 248, 0.16)');
             ctx.fillStyle = floorGrad;
             ctx.fillRect(0, state.height - 130, state.width, 130);
+
+            if (state.playerCount === 2) {
+                const midX = state.width / 2;
+                ctx.save();
+                const divGrad = ctx.createLinearGradient(midX - 6, 0, midX + 6, 0);
+                divGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                divGrad.addColorStop(0.5, 'rgba(226, 232, 240, 0.45)');
+                divGrad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+                ctx.fillStyle = divGrad;
+                ctx.fillRect(midX - 6, 0, 12, state.height);
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([10, 10]);
+                ctx.beginPath();
+                ctx.moveTo(midX, 0);
+                ctx.lineTo(midX, state.height);
+                ctx.stroke();
+                ctx.restore();
+            }
         }
 
-        function drawFallingBubbles() {
-            for (const b of state.bubbles) {
+        function drawFallingBubblesForPlayer(player) {
+            for (const b of player.bubbles) {
                 const drawX = b.x + Math.sin(b.wobblePhase) * b.wobbleAmp;
                 const drawY = b.y;
 
                 ctx.save();
 
-                // Soft outer glow
                 ctx.shadowColor = b.palette.glow;
                 ctx.shadowBlur = 18;
 
-                // Main glossy orb gradient
                 const grad = ctx.createRadialGradient(
                     drawX - b.radius * 0.3,
                     drawY - b.radius * 0.3,
@@ -1533,13 +1864,11 @@
                 ctx.fillStyle = grad;
                 ctx.fill();
 
-                // Crisp high-contrast border
                 ctx.shadowBlur = 0;
                 ctx.lineWidth = 4;
                 ctx.strokeStyle = b.palette.border;
                 ctx.stroke();
 
-                // Glossy top-left shine highlight
                 ctx.beginPath();
                 ctx.ellipse(
                     drawX - b.radius * 0.32,
@@ -1553,13 +1882,11 @@
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
                 ctx.fill();
 
-                // Giant readable number in center
                 const fontSize = Math.round(b.radius * 0.92);
                 ctx.font = `700 ${fontSize}px 'Fredoka', sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
 
-                // Thick dark outline around text for 100% legibility
                 ctx.lineWidth = 6;
                 ctx.strokeStyle = '#0f172a';
                 ctx.strokeText(String(b.value), drawX, drawY + 2);
@@ -1571,133 +1898,123 @@
             }
         }
 
-        function drawRoboBox(timeSec) {
-            const w = state.box.width;
-            const h = state.box.height;
-            const x = state.box.x - w / 2;
-            const y = state.box.y + state.box.bounceOffset;
+        function drawRoboBoxForPlayer(player, timeSec) {
+            const w = player.box.width;
+            const h = player.box.height;
+            const x = player.box.x - w / 2;
+            const y = player.box.y + player.box.bounceOffset;
+            const theme = player.themeColors;
 
             ctx.save();
 
-            // Hover thruster glow underneath the box
             const flamePulse = 0.85 + 0.25 * Math.sin(timeSec * 18);
             const thrusterGrad = ctx.createRadialGradient(
-                state.box.x, y + h + 4, 4,
-                state.box.x, y + h + 10, w * 0.38 * flamePulse
+                player.box.x, y + h + 4, 4,
+                player.box.x, y + h + 10, w * 0.38 * flamePulse
             );
             thrusterGrad.addColorStop(0, 'rgba(253, 224, 71, 0.9)');
             thrusterGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.45)');
             thrusterGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
             ctx.fillStyle = thrusterGrad;
             ctx.beginPath();
-            ctx.ellipse(state.box.x, y + h + 8, w * 0.38 * flamePulse, 14, 0, 0, Math.PI * 2);
+            ctx.ellipse(player.box.x, y + h + 8, w * 0.38 * flamePulse, 14, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Cute side antennas / ears
             ctx.fillStyle = '#f59e0b';
             ctx.strokeStyle = '#0f172a';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.roundRect(x - 10, y + h * 0.28, 14, h * 0.36, 6);
+            ctx.roundRect(x - 8, y + h * 0.28, 12, h * 0.36, 5);
             ctx.fill();
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.roundRect(x + w - 4, y + h * 0.28, 14, h * 0.36, 6);
+            ctx.roundRect(x + w - 4, y + h * 0.28, 12, h * 0.36, 5);
             ctx.fill();
             ctx.stroke();
 
-            // Main Robo-Box Body
             const bodyGrad = ctx.createLinearGradient(x, y, x, y + h);
-            bodyGrad.addColorStop(0, '#38bdf8');
-            bodyGrad.addColorStop(1, '#0284c7');
+            bodyGrad.addColorStop(0, theme.bodyTop);
+            bodyGrad.addColorStop(1, theme.bodyBot);
 
             ctx.fillStyle = bodyGrad;
-            ctx.strokeStyle = '#e0f2fe';
+            ctx.strokeStyle = theme.border;
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.roundRect(x, y, w, h, 20);
+            ctx.roundRect(x, y, w, h, 18);
             ctx.fill();
             ctx.stroke();
 
-            // Catcher Rim at Top of Box (inviting golden basket lip)
-            ctx.fillStyle = '#fbbf24';
+            ctx.fillStyle = theme.rim;
             ctx.strokeStyle = '#0f172a';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.roundRect(x - 6, y - 6, w + 12, 16, 8);
+            ctx.roundRect(x - 5, y - 6, w + 10, 14, 7);
             ctx.fill();
             ctx.stroke();
 
-            // Dark Visor Screen for Robo-Box Face
             const visorMarginX = w * 0.14;
-            const visorY = y + 18;
+            const visorY = y + 16;
             const visorW = w - visorMarginX * 2;
-            const visorH = h - 28;
+            const visorH = h - 25;
 
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
-            ctx.roundRect(x + visorMarginX, visorY, visorW, visorH, 12);
+            ctx.roundRect(x + visorMarginX, visorY, visorW, visorH, 10);
             ctx.fill();
 
-            // Robo-Box Eyes & Mouth based on current expression
-            const leftEyeX = state.box.x - visorW * 0.24;
-            const rightEyeX = state.box.x + visorW * 0.24;
+            const leftEyeX = player.box.x - visorW * 0.24;
+            const rightEyeX = player.box.x + visorW * 0.24;
             const eyeY = visorY + visorH * 0.42;
 
-            ctx.strokeStyle = '#38bdf8';
-            ctx.fillStyle = '#38bdf8';
-            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = theme.eye;
+            ctx.fillStyle = theme.eye;
+            ctx.lineWidth = 3;
             ctx.lineCap = 'round';
 
-            if (state.box.expression === 'yay') {
-                // Happy ^ ^ celebratory eyes
+            if (player.box.expression === 'yay') {
                 ctx.strokeStyle = '#fde047';
                 ctx.beginPath();
-                ctx.moveTo(leftEyeX - 8, eyeY + 3);
-                ctx.lineTo(leftEyeX, eyeY - 5);
-                ctx.lineTo(leftEyeX + 8, eyeY + 3);
+                ctx.moveTo(leftEyeX - 7, eyeY + 3);
+                ctx.lineTo(leftEyeX, eyeY - 4);
+                ctx.lineTo(leftEyeX + 7, eyeY + 3);
                 ctx.stroke();
 
                 ctx.beginPath();
-                ctx.moveTo(rightEyeX - 8, eyeY + 3);
-                ctx.lineTo(rightEyeX, eyeY - 5);
-                ctx.lineTo(rightEyeX + 8, eyeY + 3);
+                ctx.moveTo(rightEyeX - 7, eyeY + 3);
+                ctx.lineTo(rightEyeX, eyeY - 4);
+                ctx.lineTo(rightEyeX + 7, eyeY + 3);
                 ctx.stroke();
 
-                // Big open smile
                 ctx.fillStyle = '#fde047';
                 ctx.beginPath();
-                ctx.arc(state.box.x, eyeY + 8, 9, 0, Math.PI);
+                ctx.arc(player.box.x, eyeY + 7, 8, 0, Math.PI);
                 ctx.fill();
-            } else if (state.box.expression === 'oops') {
-                // Dizzy > < eyes
+            } else if (player.box.expression === 'oops') {
                 ctx.strokeStyle = '#fb7185';
                 ctx.beginPath();
-                ctx.moveTo(leftEyeX - 6, eyeY - 5);
-                ctx.lineTo(leftEyeX + 6, eyeY);
-                ctx.lineTo(leftEyeX - 6, eyeY + 5);
+                ctx.moveTo(leftEyeX - 5, eyeY - 4);
+                ctx.lineTo(leftEyeX + 5, eyeY);
+                ctx.lineTo(leftEyeX - 5, eyeY + 4);
                 ctx.stroke();
 
                 ctx.beginPath();
-                ctx.moveTo(rightEyeX + 6, eyeY - 5);
-                ctx.lineTo(rightEyeX - 6, eyeY);
-                ctx.lineTo(rightEyeX + 6, eyeY + 5);
+                ctx.moveTo(rightEyeX + 5, eyeY - 4);
+                ctx.lineTo(rightEyeX - 5, eyeY);
+                ctx.lineTo(rightEyeX + 5, eyeY + 4);
                 ctx.stroke();
 
-                // Little 'o' mouth
                 ctx.beginPath();
-                ctx.arc(state.box.x, eyeY + 11, 5, 0, Math.PI * 2);
+                ctx.arc(player.box.x, eyeY + 10, 4.5, 0, Math.PI * 2);
                 ctx.stroke();
             } else {
-                // Friendly glowing eyes & smile
                 ctx.beginPath();
-                ctx.arc(leftEyeX, eyeY, 6, 0, Math.PI * 2);
-                ctx.arc(rightEyeX, eyeY, 6, 0, Math.PI * 2);
+                ctx.arc(leftEyeX, eyeY, 5, 0, Math.PI * 2);
+                ctx.arc(rightEyeX, eyeY, 5, 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.beginPath();
-                ctx.arc(state.box.x, eyeY + 6, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+                ctx.arc(player.box.x, eyeY + 5, 7, 0.15 * Math.PI, 0.85 * Math.PI);
                 ctx.stroke();
             }
 
@@ -1705,7 +2022,6 @@
         }
 
         function drawParticlesAndText() {
-            // Draw confetti particles
             for (const p of state.particles) {
                 ctx.save();
                 ctx.globalAlpha = p.alpha;
@@ -1716,7 +2032,6 @@
                 ctx.restore();
             }
 
-            // Draw floating "+1 ⭐" or "-1 ❤️" text
             for (const ft of state.floatingTexts) {
                 ctx.save();
                 ctx.globalAlpha = ft.alpha;
@@ -1766,80 +2081,190 @@
 
             update(dt);
 
-            ctx.save();
-            if (state.shakeTimer > 0) {
-                const mag = state.shakeTimer * 24;
-                ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
-            }
-
             const timeSec = timestamp / 1000;
             drawBackground(timeSec);
-            drawFallingBubbles();
-            drawRoboBox(timeSec);
+
+            const activeCount = state.playerCount;
+            for (let i = 0; i < activeCount; i++) {
+                const player = state.players[i];
+                ctx.save();
+
+                // Apply lane clipping in 2-player mode so orbs/effects stay cleanly in each half
+                if (activeCount === 2) {
+                    ctx.beginPath();
+                    ctx.rect(player.laneLeft, 0, player.laneWidth, state.height);
+                    ctx.clip();
+                }
+
+                // Subtle screen shake on wrong catch
+                if (player.shakeTimer > 0) {
+                    const intensity = (player.shakeTimer / 0.35) * 8;
+                    const sx = (Math.random() - 0.5) * intensity * 2;
+                    const sy = (Math.random() - 0.5) * intensity * 2;
+                    ctx.translate(sx, sy);
+                }
+
+                drawFallingBubblesForPlayer(player);
+                drawRoboBoxForPlayer(player, timeSec);
+                ctx.restore();
+            }
+
             drawParticlesAndText();
-
-            ctx.restore();
-
             drawFireworksOverlay();
 
             requestAnimationFrame(gameLoop);
         }
 
-        // --- 10. PLAYER CONTROLS & UI EVENT LISTENERS ---
-        function setPointerTargetX(clientX) {
-            if (state.status !== 'PLAYING') return;
-            const rect = canvas.getBoundingClientRect();
-            state.box.targetX = clientX - rect.left;
+        // --- 10. POINTER, TOUCH & KEYBOARD CONTROLS ---
+        function setPlayerTargetX(player, clientX) {
+            const halfW = player.box.width / 2;
+            const minX = player.laneLeft + halfW + 8;
+            const maxX = Math.max(minX, player.laneLeft + player.laneWidth - halfW - 8);
+            player.box.targetX = Math.max(minX, Math.min(maxX, clientX));
         }
 
-        // Mouse movement
-        window.addEventListener('mousemove', (e) => {
-            setPointerTargetX(e.clientX);
+        // Mouse movement (1-Player mode only; disabled in 2-Player mode)
+        canvas.addEventListener('mousemove', (e) => {
+            if (state.status !== 'PLAYING' || state.playerCount !== 1) return;
+            setPlayerTargetX(state.players[0], e.clientX);
         });
 
-        // Touch drag & tap controls for iPads / Phones
-        canvas.addEventListener('touchstart', (e) => {
-            if (e.touches && e.touches.length > 0) {
-                setPointerTargetX(e.touches[0].clientX);
+        // Touch drag support (works for both 1P and 2P split lanes)
+        function handleTouches(e) {
+            if (state.status !== 'PLAYING') return;
+            for (let i = 0; i < e.touches.length; i++) {
+                const touch = e.touches[i];
+                if (state.playerCount === 1) {
+                    setPlayerTargetX(state.players[0], touch.clientX);
+                } else {
+                    const laneIdx = touch.clientX < state.width / 2 ? 0 : 1;
+                    if (state.players[laneIdx].active) {
+                        setPlayerTargetX(state.players[laneIdx], touch.clientX);
+                    }
+                }
             }
-        }, { passive: true });
+        }
 
-        canvas.addEventListener('touchmove', (e) => {
-            if (e.touches && e.touches.length > 0) {
-                setPointerTargetX(e.touches[0].clientX);
-            }
-        }, { passive: true });
+        canvas.addEventListener('touchstart', handleTouches, { passive: true });
+        canvas.addEventListener('touchmove', handleTouches, { passive: true });
 
-        // Keyboard Arrow / A-D Controls
+        // Keyboard A/D (Player 1) & Left/Right Arrow (Player 2) + Hotkeys (P, Enter, Start Mode Arrows)
+        function resetMovementKeys() {
+            state.keys.a = false;
+            state.keys.d = false;
+            state.keys.arrowLeft = false;
+            state.keys.arrowRight = false;
+        }
+
+        function setPlayerCountMode(count) {
+            const normalizedCount = count === 2 ? 2 : 1;
+            state.playerCount = normalizedCount;
+            updatePlayerBounds(true);
+
+            document.querySelectorAll('.player-count-btn').forEach(b => {
+                const active = Number(b.dataset.players) === normalizedCount;
+                b.className = `player-count-btn py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base border-2 transition cursor-pointer ${
+                    active
+                        ? 'bg-sky-500 text-slate-950 border-sky-200 shadow'
+                        : 'bg-slate-700 text-white border-transparent hover:bg-slate-600'
+                }`;
+            });
+
+            document.getElementById('playerControlsHint').innerHTML = normalizedCount === 2
+                ? '👥 <strong>2P Split-Screen:</strong> Left Player uses <strong>A / D</strong> • Right Player uses <strong>◀ / ▶</strong>'
+                : '👤 <strong>1 Player:</strong> Drag, Mouse, or <strong>A / D</strong> &amp; <strong>◀ / ▶</strong> keys';
+        }
+
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-                state.keys.left = true;
+            if (e.repeat) return;
+
+            // Global 'P' Hotkey for Pause / Resume
+            if (e.key === 'p' || e.key === 'P') {
+                if (state.status === 'PLAYING') {
+                    e.preventDefault();
+                    pauseGame();
+                    return;
+                }
+                if (state.status === 'PAUSED') {
+                    e.preventDefault();
+                    resumeGame();
+                    return;
+                }
             }
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                state.keys.right = true;
+
+            // 'Enter' Hotkey for Start, Restart, and Resume
+            if (e.key === 'Enter') {
+                if (state.status === 'START') {
+                    e.preventDefault();
+                    startGame();
+                    return;
+                }
+                if (state.status === 'GAMEOVER') {
+                    e.preventDefault();
+                    startGame();
+                    return;
+                }
+                if (state.status === 'PAUSED') {
+                    e.preventDefault();
+                    resumeGame();
+                    return;
+                }
+            }
+
+            // Start Screen: Switch between 1-Player and 2-Player mode with Arrow keys (or A/D)
+            if (state.status === 'START') {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                    e.preventDefault();
+                    setPlayerCountMode(1);
+                    return;
+                }
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                    e.preventDefault();
+                    setPlayerCountMode(2);
+                    return;
+                }
+            }
+
+            if (e.key === 'a' || e.key === 'A') {
+                state.keys.a = true;
+            }
+            if (e.key === 'd' || e.key === 'D') {
+                state.keys.d = true;
+            }
+            if (e.key === 'ArrowLeft') {
+                state.keys.arrowLeft = true;
+            }
+            if (e.key === 'ArrowRight') {
+                state.keys.arrowRight = true;
             }
             if (e.key === 'Escape' && state.status === 'PLAYING') {
                 pauseGame();
             }
-            if (e.key === 'Enter') {
-                if (state.status === 'START' || state.status === 'GAMEOVER') {
-                    startGame();
-                } else if (state.status === 'PAUSED') {
-                    resumeGame();
-                }
-            }
         });
 
         window.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-                state.keys.left = false;
+            if (e.key === 'a' || e.key === 'A') {
+                state.keys.a = false;
             }
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                state.keys.right = false;
+            if (e.key === 'd' || e.key === 'D') {
+                state.keys.d = false;
+            }
+            if (e.key === 'ArrowLeft') {
+                state.keys.arrowLeft = false;
+            }
+            if (e.key === 'ArrowRight') {
+                state.keys.arrowRight = false;
             }
         });
 
-        // Mode selection buttons (Start Screen & Pause Screen)
+        // 1-Player vs 2-Player Selector Buttons
+        document.querySelectorAll('.player-count-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const count = Number(btn.dataset.players) === 2 ? 2 : 1;
+                setPlayerCountMode(count);
+            });
+        });
+
         const modeDescriptions = {
             adaptive: '🌟 <strong>Adaptive Adventure:</strong> Starts easy (+), unlocks −, ×, and ÷ as you level up!',
             '+': '➕ <strong>Addition Focus:</strong> Practice adding numbers with adaptive level difficulty!',
@@ -1875,56 +2300,60 @@
             btn.addEventListener('click', () => {
                 syncModeButtons(btn.dataset.mode);
                 if (state.status === 'PAUSED') {
-                    setNewQuestion();
+                    for (let i = 0; i < state.playerCount; i++) {
+                        if (state.players[i].active) {
+                            setNewQuestionForPlayer(state.players[i]);
+                        }
+                    }
                 }
             });
         });
 
-        // Start, Pause, Resume, Mute, Play Again Buttons
         document.getElementById('btnStart').addEventListener('click', startGame);
         document.getElementById('btnPlayAgain').addEventListener('click', startGame);
 
         function pauseGame() {
-            if (state.status !== 'PLAYING' && state.status !== 'LEVEL_UP') return;
+            if (state.status !== 'PLAYING') return;
+            resetMovementKeys();
             state.status = 'PAUSED';
             pauseScreen.classList.remove('hidden');
         }
 
         function resumeGame() {
             if (state.status !== 'PAUSED') return;
-            pauseScreen.classList.add('hidden');
-            lastTimestamp = 0;
-            state.status = state.levelUpBannerTimer > 0 ? 'LEVEL_UP' : 'PLAYING';
-        }
-
-        function resumeGame() {
-            if (state.status !== 'PAUSED') return;
+            resetMovementKeys();
             pauseScreen.classList.add('hidden');
             lastTimestamp = 0;
             state.status = 'PLAYING';
         }
 
-        document.getElementById('btnPause').addEventListener('click', pauseGame);
-        document.getElementById('btnResume').addEventListener('click', resumeGame);
-
-        document.getElementById('btnQuitToTitle').addEventListener('click', () => {
+        function quitToMainMenu() {
+            resetMovementKeys();
             state.status = 'START';
             pauseScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
             hudContainer.classList.add('hidden');
-            levelUpBanner.classList.add('hidden');
+            hud2PContainer.classList.add('hidden');
+            hideAllInGameOverlays();
             startScreen.classList.remove('hidden');
-        });
+        }
 
-        document.getElementById('btnHome').addEventListener('click', () => {
-            window.location.href = '/index.html';
-        });
+        document.getElementById('btnPause').addEventListener('click', pauseGame);
+        document.getElementById('btnPause2P').addEventListener('click', pauseGame);
+        document.getElementById('btnResume').addEventListener('click', resumeGame);
+        document.getElementById('btnQuitToTitle').addEventListener('click', quitToMainMenu);
+        document.getElementById('btnBackMenuFromOver').addEventListener('click', quitToMainMenu);
 
-        document.getElementById('btnMute').addEventListener('click', (e) => {
+        function handleToggleMute() {
             const isMuted = sfx.toggleMute();
-            e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
-        });
+            const icon = isMuted ? '🔇' : '🔊';
+            document.getElementById('btnMute').textContent = icon;
+            document.getElementById('btnMute2P').textContent = icon;
+        }
 
-        // Start animation loop on window load
+        document.getElementById('btnMute').addEventListener('click', handleToggleMute);
+        document.getElementById('btnMute2P').addEventListener('click', handleToggleMute);
+
         window.onload = function () {
             bestScore = getBestScoreCookie();
             renderBestScoreUI(false);
