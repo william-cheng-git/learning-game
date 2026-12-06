@@ -19,18 +19,19 @@
             font-family: 'Fredoka', sans-serif;
             margin: 0;
             padding: 0;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
             background: radial-gradient(circle at 50% 20%, #1e1b4b 0%, #0f172a 65%, #020617 100%);
             color: #ffffff;
             width: 100vw;
-            height: 100vh;
+            min-height: 100vh;
         }
 
         #gameCanvas {
             display: block;
             width: 100%;
             height: 100%;
-            position: absolute;
+            position: fixed;
             top: 0;
             left: 0;
             z-index: 1;
@@ -81,17 +82,15 @@
             animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        /* Glassmorphism HUD Cards */
+        /* High-contrast HUD Cards */
         .hud-pill {
-            background: rgba(15, 23, 42, 0.78);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(15, 23, 42, 0.9);
             border: 3px solid rgba(255, 255, 255, 0.18);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
         }
     </style>
 </head>
-<body class="relative w-full h-full overflow-hidden">
+<body class="relative w-full min-h-screen overflow-x-hidden">
 
     <!-- Main 60FPS HTML5 Game Canvas -->
     <canvas id="gameCanvas"></canvas>
@@ -100,7 +99,7 @@
     <canvas id="fireworksCanvas"></canvas>
 
     <!-- 1-PLAYER TOP HUD OVERLAY (Visible during 1P gameplay) -->
-    <div id="hudContainer" class="hidden absolute top-0 left-0 w-full z-20 p-2 sm:p-4 pointer-events-none flex flex-col gap-2 sm:gap-3">
+    <div id="hudContainer" class="hidden fixed top-0 left-0 w-full z-20 p-2 sm:p-4 pointer-events-none flex flex-col gap-2 sm:gap-3">
         <!-- Row 1: Level, Hearts, Star Progress, Audio/Pause Controls -->
         <div class="flex flex-wrap items-center justify-between gap-2 w-full max-w-5xl mx-auto">
             <!-- Left Group: Level Badge & Hearts -->
@@ -150,7 +149,7 @@
     </div>
 
     <!-- 2-PLAYER SPLIT-SCREEN TOP HUD OVERLAY -->
-    <div id="hud2PContainer" class="hidden absolute top-0 left-0 w-full z-20 pointer-events-none">
+    <div id="hud2PContainer" class="hidden fixed top-0 left-0 w-full z-20 pointer-events-none">
         <!-- Shared Center Controls (Mute & Pause) -->
         <div class="fixed top-2 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 pointer-events-auto">
             <button id="btnMute2P" class="hud-pill hover:bg-slate-800 active:scale-95 transition rounded-xl p-1.5 sm:p-2 text-base sm:text-lg leading-none flex items-center justify-center" aria-label="Toggle Sound">
@@ -279,57 +278,66 @@
     </div>
 
     <!-- START SCREEN OVERLAY -->
-    <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
-        <div class="max-w-lg w-full bg-slate-900/95 border-4 border-sky-400/60 rounded-3xl p-5 sm:p-7 text-center shadow-2xl relative overflow-hidden">
+    <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 overflow-y-auto">
+        <div class="max-w-lg w-full my-auto bg-slate-900/95 border-4 border-sky-400/60 rounded-3xl p-4 sm:p-6 text-center shadow-2xl relative">
             <div class="text-3xl sm:text-4xl mb-1 animate-float">🤖⭐🚀</div>
 
-            <h1 class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-amber-300 to-emerald-300 leading-tight">
+            <h1 class="text-2xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-amber-300 to-emerald-300 leading-tight">
                 Star Catcher Math Box
             </h1>
 
-            <p class="text-slate-300 text-sm sm:text-base mt-1.5 mb-4 font-medium">
+            <p class="text-slate-300 text-xs sm:text-base mt-1 mb-3 font-medium">
                 Move your Space Robo-Box to catch the right answer!
             </p>
 
             <!-- 1 Player vs 2 Players Selector -->
-            <div class="mb-4 bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700">
+            <div class="mb-3 bg-slate-800/80 p-2 rounded-2xl border border-slate-700">
                 <div class="grid grid-cols-2 gap-2">
-                    <button id="btnPlayerMode1" data-players="1" class="player-count-btn py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-sky-500 text-slate-950 border-2 border-sky-200 shadow transition cursor-pointer">
+                    <button id="btnPlayerMode1" data-players="1" class="player-count-btn py-2 px-3 rounded-xl font-bold text-sm sm:text-base bg-sky-500 text-slate-950 border-2 border-sky-200 shadow transition cursor-pointer">
                         👤 1 Player
                     </button>
-                    <button id="btnPlayerMode2" data-players="2" class="player-count-btn py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-slate-700 text-white border-2 border-transparent hover:bg-slate-600 transition cursor-pointer">
+                    <button id="btnPlayerMode2" data-players="2" class="player-count-btn py-2 px-3 rounded-xl font-bold text-sm sm:text-base bg-slate-700 text-white border-2 border-transparent hover:bg-slate-600 transition cursor-pointer">
                         👥 2 Players (Split)
                     </button>
                 </div>
-                <p id="playerControlsHint" class="text-xs text-slate-300 mt-2">
+                <p id="playerControlsHint" class="text-xs text-slate-300 mt-1.5">
                     👤 <strong>1 Player:</strong> Drag, Mouse, or <strong>A / D</strong> &amp; <strong>◀ / ▶</strong> keys
                 </p>
-                <p class="text-[11px] text-sky-300/90 font-semibold mt-1">
+                <div class="mt-2 pt-2 border-t border-slate-700/80 flex items-center justify-between gap-2 text-xs">
+                    <div class="text-left">
+                        <span class="font-bold text-amber-300">📶 Wireless / Tap-Step Boost</span>
+                        <p class="text-[11px] text-slate-300 leading-tight">Smooth glide on quick taps or delayed wireless keys</p>
+                    </div>
+                    <button id="btnWirelessBoost" type="button" aria-pressed="true" class="shrink-0 px-3 py-1.5 rounded-xl font-bold text-xs bg-emerald-500 text-slate-950 border border-emerald-200 transition cursor-pointer">
+                        ON
+                    </button>
+                </div>
+                <p class="text-[11px] text-sky-300/90 font-semibold mt-1.5">
                     ⌨️ Shortcuts: <strong>◀ / ▶</strong> Switch Mode • <strong>Enter</strong> Start • <strong>P</strong> Pause
                 </p>
             </div>
 
             <!-- How to Play Quick Visual Guide -->
-            <div class="grid grid-cols-3 gap-2 bg-slate-800/80 rounded-2xl p-2.5 mb-3.5 border border-slate-700 text-xs sm:text-sm">
+            <div class="grid grid-cols-3 gap-2 bg-slate-800/80 rounded-2xl p-2 mb-3 border border-slate-700 text-xs sm:text-sm">
                 <div class="flex flex-col items-center gap-0.5">
-                    <span class="text-xl">⭐</span>
+                    <span class="text-lg sm:text-xl">⭐</span>
                     <span class="text-amber-300 font-bold">Right Answer</span>
                     <span class="text-slate-300 text-xs">10 Stars = Level Up</span>
                 </div>
                 <div class="flex flex-col items-center gap-0.5 border-x border-slate-700 px-1">
-                    <span class="text-xl">❤️</span>
+                    <span class="text-lg sm:text-xl">❤️</span>
                     <span class="text-rose-400 font-bold">3 Hearts</span>
                     <span class="text-slate-300 text-xs">Level up heals +2 ❤️</span>
                 </div>
                 <div class="flex flex-col items-center gap-0.5">
-                    <span class="text-xl">🎮</span>
+                    <span class="text-lg sm:text-xl">🎮</span>
                     <span class="text-sky-300 font-bold">2P Split</span>
                     <span class="text-slate-300 text-xs">P1: A/D • P2: ◀/▶</span>
                 </div>
             </div>
 
             <!-- Historical Best Score Banner (Loaded from Cookie) -->
-            <div id="startBestScoreBox" class="mb-3.5 py-2 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/40 flex items-center justify-center gap-3 text-xs sm:text-sm font-bold text-amber-200">
+            <div id="startBestScoreBox" class="mb-3 py-1.5 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/40 flex items-center justify-center gap-3 text-xs sm:text-sm font-bold text-amber-200">
                 <span>🏆 Best Score:</span>
                 <span><span id="startBestStars">0</span> ⭐</span>
                 <span class="text-amber-300/60">•</span>
@@ -337,8 +345,8 @@
             </div>
 
             <!-- Operator Practice Mode Selector -->
-            <div class="mb-5 text-left bg-slate-800/60 p-3 rounded-2xl border border-slate-700/80">
-                <label class="block text-xs uppercase tracking-wider text-sky-300 font-bold mb-2 text-center">
+            <div class="mb-4 text-left bg-slate-800/60 p-2.5 sm:p-3 rounded-2xl border border-slate-700/80">
+                <label class="block text-xs uppercase tracking-wider text-sky-300 font-bold mb-1.5 text-center">
                     Choose Math Mode
                 </label>
                 <div id="modeButtons" class="grid grid-cols-5 gap-1.5 sm:gap-2">
@@ -358,27 +366,27 @@
                         ÷
                     </button>
                 </div>
-                <p id="modeDescription" class="text-center text-xs text-slate-300 mt-2">
+                <p id="modeDescription" class="text-center text-xs text-slate-300 mt-1.5">
                     🌟 <strong>Adaptive Adventure:</strong> Starts easy (+), unlocks −, ×, and ÷ as you level up!
                 </p>
             </div>
 
             <!-- Big Start Button -->
-            <button id="btnStart" class="btn-chunky w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 text-slate-950 font-bold text-2xl sm:text-3xl tracking-wide cursor-pointer">
-                🚀 START GAME! <span class="text-base sm:text-lg font-extrabold opacity-80">[Enter]</span>
+            <button id="btnStart" class="btn-chunky w-full py-3 sm:py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 text-slate-950 font-bold text-xl sm:text-3xl tracking-wide cursor-pointer">
+                🚀 START GAME! <span class="text-sm sm:text-lg font-extrabold opacity-80">[Enter]</span>
             </button>
         </div>
     </div>
 
     <!-- PAUSE MENU OVERLAY -->
-    <div id="pauseScreen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
-        <div class="max-w-md w-full bg-slate-900 border-4 border-amber-400/60 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
-            <div class="text-5xl mb-2">⏸️🤖</div>
+    <div id="pauseScreen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 overflow-y-auto">
+        <div class="max-w-md w-full my-auto bg-slate-900 border-4 border-amber-400/60 rounded-3xl p-5 sm:p-7 text-center shadow-2xl">
+            <div class="text-4xl sm:text-5xl mb-2">⏸️🤖</div>
             <h2 class="text-3xl sm:text-4xl font-bold text-amber-300 mb-2">Game Paused</h2>
-            <p class="text-slate-300 mb-6">Take a breather, Space Explorers! <span class="text-amber-300 font-semibold">(Press <strong>P</strong> to Resume)</span></p>
+            <p class="text-slate-300 text-sm sm:text-base mb-5">Take a breather, Space Explorers! <span class="text-amber-300 font-semibold">(Press <strong>P</strong> to Resume)</span></p>
 
             <!-- Switch Mode Mid-Game -->
-            <div class="mb-6 bg-slate-800/80 p-3 rounded-2xl border border-slate-700">
+            <div class="mb-5 bg-slate-800/80 p-3 rounded-2xl border border-slate-700">
                 <div class="text-xs uppercase tracking-wider text-sky-300 font-bold mb-2">Practice Operator</div>
                 <div id="pauseModeButtons" class="grid grid-cols-5 gap-1.5">
                     <button data-mode="adaptive" class="pause-mode-btn py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950">Auto</button>
@@ -401,47 +409,47 @@
     </div>
 
     <!-- GAME OVER OVERLAY -->
-    <div id="gameOverScreen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-        <div class="max-w-lg w-full bg-slate-900 border-4 border-purple-400/70 rounded-3xl p-5 sm:p-7 text-center shadow-2xl animate-pop">
-            <div class="text-4xl sm:text-5xl mb-1.5">🛸💫🤖</div>
-            <h2 id="gameOverTitle" class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-pink-400">
+    <div id="gameOverScreen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 overflow-y-auto">
+        <div class="max-w-lg w-full my-auto bg-slate-900 border-4 border-purple-400/70 rounded-3xl p-4 sm:p-6 text-center shadow-2xl animate-pop">
+            <div class="text-3xl sm:text-5xl mb-1">🛸💫🤖</div>
+            <h2 id="gameOverTitle" class="text-2xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-pink-400">
                 Great Effort!
             </h2>
-            <p id="gameOverSubtitle" class="text-slate-300 text-sm sm:text-base mt-1 mb-4">
+            <p id="gameOverSubtitle" class="text-slate-300 text-xs sm:text-base mt-1 mb-3">
                 Your Space Box ran out of hearts, but you did awesome!
             </p>
 
             <!-- 1-Player Score Summary Cards -->
-            <div id="singlePlayerScoreCards" class="grid grid-cols-2 gap-3 mb-4">
-                <div class="bg-slate-800/90 border-2 border-amber-400/40 rounded-2xl p-3.5">
-                    <div class="text-2xl mb-1">⭐</div>
-                    <div id="finalTotalStars" class="text-3xl sm:text-4xl font-bold text-amber-300">0</div>
-                    <div class="text-xs sm:text-sm text-slate-300 font-bold uppercase mt-1">Total Stars</div>
+            <div id="singlePlayerScoreCards" class="grid grid-cols-2 gap-3 mb-3">
+                <div class="bg-slate-800/90 border-2 border-amber-400/40 rounded-2xl p-3">
+                    <div class="text-xl sm:text-2xl mb-0.5">⭐</div>
+                    <div id="finalTotalStars" class="text-2xl sm:text-4xl font-bold text-amber-300">0</div>
+                    <div class="text-xs text-slate-300 font-bold uppercase mt-0.5">Total Stars</div>
                 </div>
-                <div class="bg-slate-800/90 border-2 border-indigo-400/40 rounded-2xl p-3.5">
-                    <div class="text-2xl mb-1">🚀</div>
-                    <div id="finalHighestLevel" class="text-3xl sm:text-4xl font-bold text-sky-300">1</div>
-                    <div class="text-xs sm:text-sm text-slate-300 font-bold uppercase mt-1">Level Reached</div>
+                <div class="bg-slate-800/90 border-2 border-indigo-400/40 rounded-2xl p-3">
+                    <div class="text-xl sm:text-2xl mb-0.5">🚀</div>
+                    <div id="finalHighestLevel" class="text-2xl sm:text-4xl font-bold text-sky-300">1</div>
+                    <div class="text-xs text-slate-300 font-bold uppercase mt-0.5">Level Reached</div>
                 </div>
             </div>
 
             <!-- 2-Player Comparison Score Cards -->
-            <div id="twoPlayerScoreCards" class="hidden grid grid-cols-2 gap-3 mb-4">
-                <div id="p1ResultCard" class="bg-slate-800/90 border-2 border-sky-400/50 rounded-2xl p-3">
+            <div id="twoPlayerScoreCards" class="hidden grid grid-cols-2 gap-3 mb-3">
+                <div id="p1ResultCard" class="bg-slate-800/90 border-2 border-sky-400/50 rounded-2xl p-2.5 sm:p-3">
                     <div class="text-xs uppercase tracking-wider font-bold text-sky-300">Player 1 (A/D)</div>
-                    <div class="text-2xl sm:text-3xl font-bold text-amber-300 mt-1"><span id="finalP1Stars">0</span> ⭐</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-300 mt-0.5"><span id="finalP1Stars">0</span> ⭐</div>
                     <div class="text-xs sm:text-sm font-bold text-slate-300 mt-0.5">Level <span id="finalP1Level">1</span> 🚀</div>
                 </div>
-                <div id="p2ResultCard" class="bg-slate-800/90 border-2 border-pink-400/50 rounded-2xl p-3">
+                <div id="p2ResultCard" class="bg-slate-800/90 border-2 border-pink-400/50 rounded-2xl p-2.5 sm:p-3">
                     <div class="text-xs uppercase tracking-wider font-bold text-pink-300">Player 2 (◀/▶)</div>
-                    <div class="text-2xl sm:text-3xl font-bold text-amber-300 mt-1"><span id="finalP2Stars">0</span> ⭐</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-300 mt-0.5"><span id="finalP2Stars">0</span> ⭐</div>
                     <div class="text-xs sm:text-sm font-bold text-slate-300 mt-0.5">Level <span id="finalP2Level">1</span> 🚀</div>
                 </div>
             </div>
 
             <!-- Operation Accuracy Radar Chart Breakdown -->
-            <div class="mb-4 bg-slate-800/85 border border-slate-700 rounded-2xl p-3 text-left">
-                <div class="text-xs uppercase tracking-wider text-sky-300 font-bold mb-2 text-center">
+            <div class="mb-3 bg-slate-800/85 border border-slate-700 rounded-2xl p-2.5 sm:p-3 text-left">
+                <div class="text-xs uppercase tracking-wider text-sky-300 font-bold mb-1.5 text-center">
                     Operation Accuracy Radar
                 </div>
                 <!-- 1-Player Single Radar Chart -->
@@ -450,34 +458,34 @@
                     <div id="accuracyLegend" class="w-full grid grid-cols-2 gap-1.5 text-xs sm:text-sm font-bold"></div>
                 </div>
                 <!-- 2-Player Separated Radar Charts -->
-                <div id="twoPlayerRadarSection" class="hidden grid grid-cols-2 gap-2.5">
+                <div id="twoPlayerRadarSection" class="hidden grid grid-cols-2 gap-2">
                     <div class="bg-slate-900/75 border border-sky-400/35 rounded-xl p-2 flex flex-col items-center">
                         <div class="text-[11px] uppercase tracking-wider font-bold text-sky-300 mb-1">Player 1</div>
-                        <canvas id="accuracyRadarCanvasP1" width="130" height="130" class="w-24 h-24 shrink-0"></canvas>
-                        <div id="accuracyLegendP1" class="w-full grid grid-cols-2 gap-1 text-[11px] font-bold mt-1.5"></div>
+                        <canvas id="accuracyRadarCanvasP1" width="120" height="120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0"></canvas>
+                        <div id="accuracyLegendP1" class="w-full grid grid-cols-2 gap-1 text-[11px] font-bold mt-1"></div>
                     </div>
                     <div class="bg-slate-900/75 border border-pink-400/35 rounded-xl p-2 flex flex-col items-center">
                         <div class="text-[11px] uppercase tracking-wider font-bold text-pink-300 mb-1">Player 2</div>
-                        <canvas id="accuracyRadarCanvasP2" width="130" height="130" class="w-24 h-24 shrink-0"></canvas>
-                        <div id="accuracyLegendP2" class="w-full grid grid-cols-2 gap-1 text-[11px] font-bold mt-1.5"></div>
+                        <canvas id="accuracyRadarCanvasP2" width="120" height="120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0"></canvas>
+                        <div id="accuracyLegendP2" class="w-full grid grid-cols-2 gap-1 text-[11px] font-bold mt-1"></div>
                     </div>
                 </div>
             </div>
 
             <!-- Historical Best Record on Game Over -->
-            <div class="mb-5 py-2 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/40 text-amber-200 font-bold text-sm sm:text-base">
-                <div id="newRecordBadge" class="hidden text-amber-300 text-base sm:text-lg mb-0.5">🎉 NEW BEST SCORE! 🎉</div>
+            <div class="mb-4 py-1.5 px-4 rounded-2xl bg-amber-400/15 border border-amber-300/40 text-amber-200 font-bold text-xs sm:text-base">
+                <div id="newRecordBadge" class="hidden text-amber-300 text-sm sm:text-base mb-0.5">🎉 NEW BEST SCORE! 🎉</div>
                 <div>
                     🏆 All-Time Best: <span id="gameOverBestStars">0</span> ⭐ • Level <span id="gameOverBestLevel">1</span> 🚀
                 </div>
             </div>
 
             <div class="flex gap-2.5">
-                <button id="btnBackMenuFromOver" class="btn-chunky py-3.5 px-4 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg sm:text-xl cursor-pointer">
+                <button id="btnBackMenuFromOver" class="btn-chunky py-3 px-4 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-base sm:text-xl cursor-pointer">
                     🏠 Menu
                 </button>
-                <button id="btnPlayAgain" class="btn-chunky flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 font-bold text-xl sm:text-2xl cursor-pointer">
-                    🔄 Play Again! <span class="text-sm sm:text-base font-extrabold opacity-80">[Enter]</span>
+                <button id="btnPlayAgain" class="btn-chunky flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 font-bold text-lg sm:text-2xl cursor-pointer">
+                    🔄 Play Again! <span class="text-xs sm:text-base font-extrabold opacity-80">[Enter]</span>
                 </button>
             </div>
         </div>
@@ -490,6 +498,25 @@
          * Single-file HTML5 Canvas + Web Audio API + Responsive 1P & 2P Split-Screen UI
          * ============================================================================
          */
+
+        // Polyfill CanvasRenderingContext2D.roundRect for older Android/WebView engines
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+                const rList = Array.isArray(radii) ? radii : [radii || 0];
+                const r = Math.max(0, Math.min(Number(rList[0]) || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+                this.moveTo(x + r, y);
+                this.lineTo(x + w - r, y);
+                this.quadraticCurveTo(x + w, y, x + w, y + r);
+                this.lineTo(x + w, y + h - r);
+                this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                this.lineTo(x + r, y + h);
+                this.quadraticCurveTo(x, y + h, x, y + h - r);
+                this.lineTo(x, y + r);
+                this.quadraticCurveTo(x, y, x + r, y);
+                this.closePath();
+                return this;
+            };
+        }
 
         // --- 1. WEB AUDIO SYNTHESIZER ---
         class SoundEffects {
@@ -911,6 +938,7 @@
                 arrowLeft: false,
                 arrowRight: false
             },
+            wirelessBoost: true,
 
             bgStars: [],
             particles: [],
@@ -1129,55 +1157,53 @@
         function resizeCanvas() {
             const w = window.innerWidth || document.documentElement.clientWidth || 800;
             const h = window.innerHeight || document.documentElement.clientHeight || 600;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const isMobileOrTablet = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || ('ontouchstart' in window && w <= 1280);
+            const dpr = isMobileOrTablet ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
             state.width = w;
             state.height = h;
 
-            canvas.width = Math.floor(w * dpr);
-            canvas.height = Math.floor(h * dpr);
-            canvas.style.width = w + 'px';
-            canvas.style.height = h + 'px';
+            canvas.width = Math.max(1, Math.floor(w * dpr));
+            canvas.height = Math.max(1, Math.floor(h * dpr));
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            fireworksCanvas.width = Math.floor(w * dpr);
-            fireworksCanvas.height = Math.floor(h * dpr);
-            fireworksCanvas.style.width = w + 'px';
-            fireworksCanvas.style.height = h + 'px';
+            fireworksCanvas.width = Math.max(1, Math.floor(w * dpr));
+            fireworksCanvas.height = Math.max(1, Math.floor(h * dpr));
             fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
             updatePlayerBounds(false);
-
-            if (state.bgStars.length === 0) {
-                initBackgroundStars();
-            }
         }
 
-        function updatePlayerBounds(resetCenter = false) {
+        function updatePlayerBounds(snapToCenter = false) {
             const w = state.width;
             const h = state.height;
-            const is2P = state.playerCount === 2;
-            const laneW = is2P ? w / 2 : w;
+            const boxWidth = state.playerCount === 2
+                ? Math.max(92, Math.min(132, w * 0.13))
+                : Math.max(108, Math.min(156, w * 0.18));
+            const boxHeight = Math.round(boxWidth * 0.58);
+            const boxY = Math.max(130, h - boxHeight - Math.max(24, h * 0.045));
 
             for (let i = 0; i < state.players.length; i++) {
                 const p = state.players[i];
-                p.laneLeft = is2P ? i * laneW : 0;
-                p.laneWidth = laneW;
+                if (state.playerCount === 1) {
+                    p.laneLeft = 0;
+                    p.laneWidth = w;
+                } else {
+                    p.laneWidth = w / 2;
+                    p.laneLeft = i === 0 ? 0 : w / 2;
+                }
 
-                p.box.width = is2P
-                    ? Math.max(76, Math.min(130, laneW * 0.28))
-                    : Math.max(106, Math.min(156, laneW * 0.22));
-                p.box.height = Math.round(p.box.width * 0.6);
-                p.box.y = h - p.box.height - Math.max(22, h * 0.042);
+                p.box.width = boxWidth;
+                p.box.height = boxHeight;
+                p.box.y = boxY;
 
-                const halfW = p.box.width / 2;
-                const minX = p.laneLeft + halfW + 8;
-                const maxX = Math.max(minX, p.laneLeft + p.laneWidth - halfW - 8);
+                const minX = p.laneLeft + boxWidth / 2 + 8;
+                const maxX = Math.max(minX, p.laneLeft + p.laneWidth - boxWidth / 2 - 8);
+                const centerX = p.laneLeft + p.laneWidth / 2;
 
-                if (resetCenter) {
-                    const center = p.laneLeft + p.laneWidth / 2;
-                    p.box.x = center;
-                    p.box.targetX = center;
+                if (snapToCenter) {
+                    p.box.x = centerX;
+                    p.box.targetX = centerX;
                 } else {
                     p.box.x = Math.max(minX, Math.min(maxX, p.box.x));
                     p.box.targetX = Math.max(minX, Math.min(maxX, p.box.targetX));
@@ -1185,182 +1211,182 @@
             }
         }
 
-        resizeCanvas();
-        updatePlayerBounds(true);
-        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initBackgroundStars();
+        });
 
-        // --- 5. HUD & UI ELEMENTS ---
+        resizeCanvas();
+        initBackgroundStars();
+
+        // --- 5. HUD & DOM REFERENCES ---
         const hudContainer = document.getElementById('hudContainer');
         const hud2PContainer = document.getElementById('hud2PContainer');
-        const hudLevel = document.getElementById('hudLevel');
-        const hudHearts = document.getElementById('hudHearts');
-        const hudLevelStars = document.getElementById('hudLevelStars');
-        const hudTotalStars = document.getElementById('hudTotalStars');
-        const hudStarBar = document.getElementById('hudStarBar');
-        const questionText = document.getElementById('questionText');
-        const questionCard = document.getElementById('questionCard');
-        const levelUpBanner = document.getElementById('levelUpBanner');
-
         const startScreen = document.getElementById('startScreen');
         const pauseScreen = document.getElementById('pauseScreen');
         const gameOverScreen = document.getElementById('gameOverScreen');
 
-        function renderHeartsInto(containerEl, heartsCount, compact = false) {
-            containerEl.innerHTML = '';
+        const levelUpBanner = document.getElementById('levelUpBanner');
+        const levelUpSubtext = document.getElementById('levelUpSubtext');
+        const levelUpHeartsText = document.getElementById('levelUpHeartsText');
 
-            if (heartsCount > STARTING_HEARTS) {
+        const levelUpBannerP1 = document.getElementById('levelUpBannerP1');
+        const levelUpSubtextP1 = document.getElementById('levelUpSubtextP1');
+        const levelUpHeartsTextP1 = document.getElementById('levelUpHeartsTextP1');
+
+        const levelUpBannerP2 = document.getElementById('levelUpBannerP2');
+        const levelUpSubtextP2 = document.getElementById('levelUpSubtextP2');
+        const levelUpHeartsTextP2 = document.getElementById('levelUpHeartsTextP2');
+
+        const eliminatedBannerP1 = document.getElementById('eliminatedBannerP1');
+        const eliminatedBannerP2 = document.getElementById('eliminatedBannerP2');
+
+        function renderHeartsToElement(container, hearts) {
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (hearts > 3) {
                 const heartIcon = document.createElement('span');
-                heartIcon.className = compact ? 'text-sm sm:text-lg leading-none' : 'text-lg sm:text-2xl leading-none';
+                heartIcon.className = 'text-lg sm:text-2xl leading-none';
                 heartIcon.textContent = '❤️';
 
                 const countBadge = document.createElement('span');
-                countBadge.className = compact
-                    ? 'text-xs sm:text-base font-bold text-rose-300 leading-none ml-0.5'
-                    : 'text-base sm:text-xl font-bold text-rose-300 leading-none ml-1';
-                countBadge.textContent = `× ${heartsCount}`;
+                countBadge.className = 'text-base sm:text-xl font-bold text-rose-200 ml-0.5';
+                countBadge.textContent = `× ${hearts}`;
 
-                containerEl.appendChild(heartIcon);
-                containerEl.appendChild(countBadge);
+                container.appendChild(heartIcon);
+                container.appendChild(countBadge);
                 return;
             }
 
             for (let i = 0; i < STARTING_HEARTS; i++) {
                 const span = document.createElement('span');
-                span.className = compact
-                    ? 'text-sm sm:text-lg leading-none transition-transform duration-200'
-                    : 'text-lg sm:text-2xl leading-none transition-transform duration-200';
-                if (i < heartsCount) {
+                span.className = 'text-base sm:text-xl leading-none transition-transform duration-200';
+                if (i < hearts) {
                     span.textContent = '❤️';
                 } else {
                     span.textContent = '🖤';
-                    span.style.opacity = '0.45';
+                    span.classList.add('opacity-45', 'scale-90');
                 }
-                containerEl.appendChild(span);
+                container.appendChild(span);
             }
         }
 
         function updateHUD() {
-            if (state.playerCount === 1) {
-                const p1 = state.players[0];
-                hudLevel.textContent = p1.level;
-                hudLevelStars.textContent = p1.levelStars;
-                hudTotalStars.textContent = p1.totalStars;
-                const pct = Math.min(100, (p1.levelStars / STARS_PER_LEVEL) * 100);
-                hudStarBar.style.width = `${pct}%`;
-                renderHeartsInto(hudHearts, p1.hearts, false);
-            } else {
-                const p1 = state.players[0];
-                const p2 = state.players[1];
+            const p1 = state.players[0];
+            const p2 = state.players[1];
 
+            if (state.playerCount === 1) {
+                document.getElementById('hudLevel').textContent = p1.level;
+                document.getElementById('hudLevelStars').textContent = p1.levelStars;
+                document.getElementById('hudTotalStars').textContent = p1.totalStars;
+                document.getElementById('hudStarBar').style.width = `${(p1.levelStars / STARS_PER_LEVEL) * 100}%`;
+                renderHeartsToElement(document.getElementById('hudHearts'), p1.hearts);
+                document.getElementById('questionText').textContent = p1.question.text;
+            } else {
                 document.getElementById('hudP1Level').textContent = p1.level;
                 document.getElementById('hudP1LevelStars').textContent = p1.levelStars;
                 document.getElementById('hudP1TotalStars').textContent = p1.totalStars;
-                renderHeartsInto(document.getElementById('hudP1Hearts'), p1.hearts, true);
+                renderHeartsToElement(document.getElementById('hudP1Hearts'), p1.hearts);
+                document.getElementById('questionTextP1').textContent = p1.question.text;
 
                 document.getElementById('hudP2Level').textContent = p2.level;
                 document.getElementById('hudP2LevelStars').textContent = p2.levelStars;
                 document.getElementById('hudP2TotalStars').textContent = p2.totalStars;
-                renderHeartsInto(document.getElementById('hudP2Hearts'), p2.hearts, true);
+                renderHeartsToElement(document.getElementById('hudP2Hearts'), p2.hearts);
+                document.getElementById('questionTextP2').textContent = p2.question.text;
             }
         }
 
+        function hideAllInGameOverlays() {
+            levelUpBanner.classList.add('hidden');
+            levelUpBannerP1.classList.add('hidden');
+            levelUpBannerP2.classList.add('hidden');
+            eliminatedBannerP1.classList.add('hidden');
+            eliminatedBannerP2.classList.add('hidden');
+        }
+
+        // --- 6. QUESTION & FALLING BUBBLE SPAWNING ---
         function setNewQuestionForPlayer(player) {
             mathEngine.lastQuestionText = player.lastQuestionText;
-            player.question = mathEngine.generateQuestion(player.level);
-            player.lastQuestionText = player.question.text;
+            const q = mathEngine.generateQuestion(player.level);
+            player.question = q;
+            player.lastQuestionText = q.text;
+            updateHUD();
 
-            if (state.playerCount === 1) {
-                questionText.textContent = player.question.text;
-                questionCard.classList.remove('animate-pop');
-                void questionCard.offsetWidth;
-                questionCard.classList.add('animate-pop');
-            } else {
-                const qTextEl = document.getElementById(player.id === 0 ? 'questionTextP1' : 'questionTextP2');
-                const qCardEl = document.getElementById(player.id === 0 ? 'questionCardP1' : 'questionCardP2');
-                if (qTextEl) qTextEl.textContent = player.question.text;
-                if (qCardEl) {
-                    qCardEl.classList.remove('animate-pop');
-                    void qCardEl.offsetWidth;
-                    qCardEl.classList.add('animate-pop');
-                }
-            }
-
-            const hasCorrectOnScreen = player.bubbles.some(
-                b => b.value === player.question.answer && b.y < player.box.y - 80
-            );
-            if (!hasCorrectOnScreen) {
-                spawnBubbleForPlayer(player, true, -55);
+            const cardId = state.playerCount === 1
+                ? 'questionCard'
+                : (player.id === 0 ? 'questionCardP1' : 'questionCardP2');
+            const card = document.getElementById(cardId);
+            if (card) {
+                card.classList.remove('animate-pop');
+                void card.offsetWidth;
+                card.classList.add('animate-pop');
             }
         }
 
-        // --- 6. FALLING NUMBER ORBS (Scoped per Player Lane) ---
-        function getFallSpeed(level) {
-            const baseSpeed = Math.max(95, state.height * 0.165);
-            const levelBonus = (level - 1) * 13;
-            return Math.min(state.height * 0.36, baseSpeed + levelBonus);
+        function getFallSpeedForLevel(level) {
+            const base = Math.min(220, state.height * 0.21);
+            const perLevel = Math.min(18, (level - 1) * 4.5);
+            return base + perLevel;
         }
 
-        function getSpawnInterval(level) {
-            return Math.max(0.82, 1.32 - (level - 1) * 0.06);
+        function getSpawnIntervalForLevel(level) {
+            return Math.max(0.95, 1.85 - (level - 1) * 0.08);
         }
 
-        function spawnBubbleForPlayer(player, forceCorrect = null, customStartY = null) {
-            const is2P = state.playerCount === 2;
-            const radius = is2P
-                ? Math.max(26, Math.min(36, player.laneWidth * 0.085))
-                : Math.max(36, Math.min(44, player.laneWidth * 0.065));
-            const margin = radius + 16;
+        function spawnBubbleForPlayer(player, options = {}) {
+            if (!player.active) return;
+
+            const radius = state.playerCount === 2
+                ? Math.max(26, Math.min(36, Math.min(player.laneWidth * 0.14, state.height * 0.052)))
+                : Math.max(32, Math.min(44, Math.min(state.width * 0.06, state.height * 0.062)));
+
+            const margin = Math.max(radius + 14, player.laneWidth * 0.12);
             const minX = player.laneLeft + margin;
-            const maxX = Math.max(minX + 16, player.laneLeft + player.laneWidth - margin);
-
-            let isCorrect = false;
-            if (forceCorrect !== null) {
-                isCorrect = forceCorrect;
-            } else {
-                const activeCorrectCount = player.bubbles.filter(b => b.value === player.question.answer).length;
-                if (activeCorrectCount === 0 && player.spawnsSinceCorrect >= 2) {
-                    isCorrect = true;
-                } else {
-                    isCorrect = Math.random() < 0.36;
-                }
-            }
-
-            const existingValues = player.bubbles.map(b => b.value);
-            const value = isCorrect
-                ? player.question.answer
-                : mathEngine.generateDistractor(player.question.answer, existingValues);
-
-            if (value === player.question.answer) {
-                player.spawnsSinceCorrect = 0;
-            } else {
-                player.spawnsSinceCorrect++;
-            }
+            const maxX = Math.max(minX + 10, player.laneLeft + player.laneWidth - margin);
 
             let x = minX + Math.random() * (maxX - minX);
-            const startY = customStartY !== null ? customStartY : -radius - 12;
+            const y = options.y !== undefined ? options.y : -radius - 16;
 
-            for (let attempt = 0; attempt < 15; attempt++) {
+            for (let attempt = 0; attempt < 8; attempt++) {
                 const candidateX = minX + Math.random() * (maxX - minX);
-                const tooClose = player.bubbles.some(
-                    b => Math.abs(b.x - candidateX) < radius * 2.2 && Math.abs(b.y - startY) < radius * 2.4
-                );
-                if (!tooClose) {
+                const overlaps = player.bubbles.some(other => {
+                    const dy = Math.abs(other.y - y);
+                    const dx = Math.abs(other.x - candidateX);
+                    return dy < radius * 2.4 && dx < radius * 2.6;
+                });
+                if (!overlaps) {
                     x = candidateX;
                     break;
                 }
             }
 
+            const existingValues = player.bubbles.map(b => b.value);
+            const hasCorrectOnScreen = player.bubbles.some(b => b.value === player.question.answer);
+
+            let value;
+            if (options.forceCorrect || (!hasCorrectOnScreen && player.spawnsSinceCorrect >= 2)) {
+                value = player.question.answer;
+                player.spawnsSinceCorrect = 0;
+            } else {
+                value = mathEngine.generateDistractor(player.question.answer, [player.question.answer, ...existingValues]);
+                player.spawnsSinceCorrect++;
+            }
+
             const palette = ORB_PALETTES[Math.floor(Math.random() * ORB_PALETTES.length)];
-            const speedVariance = 0.92 + Math.random() * 0.16;
+            const baseSpeed = getFallSpeedForLevel(player.level);
+            const speedVariation = (Math.random() * 0.24 - 0.1) * baseSpeed;
 
             player.bubbles.push({
                 x,
-                y: startY,
+                y,
                 radius,
                 value,
-                vy: getFallSpeed(player.level) * speedVariance,
+                speed: Math.max(65, baseSpeed + speedVariation),
                 wobblePhase: Math.random() * Math.PI * 2,
-                wobbleAmp: is2P ? 7 + Math.random() * 6 : 12 + Math.random() * 10,
+                wobbleSpeed: 1.5 + Math.random() * 1.5,
+                wobbleAmp: state.playerCount === 2 ? (4 + Math.random() * 7) : (8 + Math.random() * 12),
                 palette
             });
         }
@@ -1368,116 +1394,62 @@
         function spawnInitialWaveForPlayer(player) {
             player.bubbles = [];
             player.spawnsSinceCorrect = 0;
+            const count = state.playerCount === 2 ? 3 : 4;
+            const correctSlot = Math.floor(Math.random() * count);
+            const spacing = Math.max(95, state.height * 0.14);
 
-            const correctSlot = Math.floor(Math.random() * 4);
-            const yOffsets = [45, -75, -195, -315];
-
-            for (let i = 0; i < 4; i++) {
-                spawnBubbleForPlayer(player, i === correctSlot, yOffsets[i]);
-            }
-            player.spawnTimer = getSpawnInterval(player.level) * 0.85;
-        }
-
-        // --- 7. PARTICLES & FLOATING FEEDBACK TEXT ---
-        function spawnParticles(x, y, colors, count = 24) {
             for (let i = 0; i < count; i++) {
-                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-                const speed = 110 + Math.random() * 230;
-                state.particles.push({
-                    x,
-                    y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 60,
-                    size: 5 + Math.random() * 6,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    alpha: 1,
-                    life: 0.65 + Math.random() * 0.35,
-                    maxLife: 1.0
+                spawnBubbleForPlayer(player, {
+                    y: -50 - i * spacing,
+                    forceCorrect: i === correctSlot
                 });
             }
+            player.spawnTimer = 0.65;
         }
 
-        function spawnFloatingText(x, y, text, color) {
-            state.floatingTexts.push({
-                x,
-                y,
-                text,
-                color,
-                alpha: 1,
-                life: 1.05
-            });
-        }
-
-        // --- 7B. RECORD-BREAKING FIREWORK ANIMATION ---
-        const FIREWORK_PALETTES = [
-            ['#fde047', '#f59e0b', '#fef08a'],
-            ['#38bdf8', '#818cf8', '#e0f2fe'],
-            ['#34d399', '#a3e635', '#d1fae5'],
-            ['#f472b6', '#fb7185', '#fce7f3'],
-            ['#fb923c', '#facc15', '#ffedd5']
-        ];
-
-        function launchFireworkBurst(x, y, colors) {
-            const sparkCount = 34;
-            for (let i = 0; i < sparkCount; i++) {
-                const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.18;
-                const speed = 120 + Math.random() * 240;
-                state.fireworks.push({
-                    x,
-                    y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 40,
-                    size: 3.5 + Math.random() * 3.5,
-                    color: colors[i % colors.length],
-                    alpha: 1,
-                    life: 0.9 + Math.random() * 0.45,
-                    maxLife: 1.35,
-                    trail: []
-                });
-            }
-        }
-
-        function playRecordFireworks() {
-            state.fireworks = [];
-            const positions = [
-                { x: state.width * 0.22, y: state.height * 0.28, delay: 0.05 },
-                { x: state.width * 0.78, y: state.height * 0.26, delay: 0.28 },
-                { x: state.width * 0.50, y: state.height * 0.22, delay: 0.52 },
-                { x: state.width * 0.32, y: state.height * 0.42, delay: 0.78 },
-                { x: state.width * 0.68, y: state.height * 0.40, delay: 1.02 }
-            ];
-
-            positions.forEach((pos, idx) => {
-                const palette = FIREWORK_PALETTES[idx % FIREWORK_PALETTES.length];
-                setTimeout(() => {
-                    launchFireworkBurst(pos.x, pos.y, palette);
-                }, pos.delay * 1000);
-            });
-        }
-
-        // --- 8. GAME FLOW: START, CATCH, LEVEL UP, GAME OVER ---
-        function hideAllInGameOverlays() {
-            levelUpBanner.classList.add('hidden');
-            document.getElementById('levelUpBannerP1').classList.add('hidden');
-            document.getElementById('levelUpBannerP2').classList.add('hidden');
-            document.getElementById('eliminatedBannerP1').classList.add('hidden');
-            document.getElementById('eliminatedBannerP2').classList.add('hidden');
-        }
-
+        // --- 7. GAME LIFECYCLE, LEVEL UP & GAME OVER ---
         function startGame() {
             sfx.init();
+            resetMovementKeys();
             resizeCanvas();
-            updatePlayerBounds(true);
+            initBackgroundStars();
+            resetOpStats();
 
             state.particles = [];
             state.floatingTexts = [];
-            resetMovementKeys();
-            resetOpStats();
+            state.fireworks = [];
+            fwCtx.clearRect(0, 0, state.width, state.height);
 
             hideAllInGameOverlays();
             startScreen.classList.add('hidden');
             pauseScreen.classList.add('hidden');
             gameOverScreen.classList.add('hidden');
+
+            updatePlayerBounds(true);
+
+            for (let i = 0; i < state.players.length; i++) {
+                const p = state.players[i];
+                const isActiveInMode = i < state.playerCount;
+                p.active = isActiveInMode;
+                p.level = 1;
+                p.levelStars = 0;
+                p.totalStars = 0;
+                p.hearts = STARTING_HEARTS;
+                p.lastQuestionText = '';
+                p.bubbles = [];
+                p.spawnTimer = 0;
+                p.spawnsSinceCorrect = 0;
+                p.shakeTimer = 0;
+                p.levelUpBannerTimer = 0;
+                p.box.expression = 'happy';
+                p.box.expressionTimer = 0;
+                p.box.bounceOffset = 0;
+
+                if (isActiveInMode) {
+                    setNewQuestionForPlayer(p);
+                    spawnInitialWaveForPlayer(p);
+                }
+            }
 
             if (state.playerCount === 1) {
                 hudContainer.classList.remove('hidden');
@@ -1487,61 +1459,173 @@
                 hud2PContainer.classList.remove('hidden');
             }
 
-            for (let i = 0; i < state.players.length; i++) {
-                const p = state.players[i];
-                p.active = (i < state.playerCount);
-                p.level = 1;
-                p.levelStars = 0;
-                p.totalStars = 0;
-                p.hearts = STARTING_HEARTS;
-                p.lastQuestionText = '';
-                p.shakeTimer = 0;
-                p.levelUpBannerTimer = 0;
-                p.box.expression = 'happy';
-                p.box.expressionTimer = 0;
-                p.box.bounceOffset = 0;
-
-                if (p.active) {
-                    setNewQuestionForPlayer(p);
-                    spawnInitialWaveForPlayer(p);
-                } else {
-                    p.bubbles = [];
-                }
-            }
-
             updateHUD();
+            lastTimestamp = 0;
             state.status = 'PLAYING';
+        }
+
+        function showLevelUpBannerForPlayer(player, heartsGained) {
+            const bannerDuration = 1.9;
+            player.levelUpBannerTimer = bannerDuration;
+
+            if (state.playerCount === 1) {
+                levelUpSubtext.textContent = `Welcome to Level ${player.level}!`;
+                levelUpHeartsText.textContent = `❤️ +${heartsGained} Hearts Restored! (${player.hearts} total)`;
+                levelUpBanner.classList.remove('hidden');
+                const card = levelUpBanner.firstElementChild;
+                if (card) {
+                    card.classList.remove('animate-pop');
+                    void card.offsetWidth;
+                    card.classList.add('animate-pop');
+                }
+            } else if (player.id === 0) {
+                levelUpSubtextP1.textContent = `Level ${player.level}!`;
+                levelUpHeartsTextP1.textContent = `❤️ +${heartsGained} Hearts! (${player.hearts})`;
+                levelUpBannerP1.classList.remove('hidden');
+            } else {
+                levelUpSubtextP2.textContent = `Level ${player.level}!`;
+                levelUpHeartsTextP2.textContent = `❤️ +${heartsGained} Hearts! (${player.hearts})`;
+                levelUpBannerP2.classList.remove('hidden');
+            }
+        }
+
+        function hideLevelUpBannerForPlayer(player) {
+            player.levelUpBannerTimer = 0;
+            if (state.playerCount === 1) {
+                levelUpBanner.classList.add('hidden');
+            } else if (player.id === 0) {
+                levelUpBannerP1.classList.add('hidden');
+            } else {
+                levelUpBannerP2.classList.add('hidden');
+            }
         }
 
         function triggerLevelUpForPlayer(player) {
             player.level += 1;
             player.levelStars = 0;
-            player.hearts += 2;
+            const heartsRecovered = 2;
+            player.hearts += heartsRecovered;
 
-            player.bubbles = [];
-            player.levelUpBannerTimer = 2.4;
             sfx.playLevelUp();
+            spawnBurst(player.box.x, player.box.y, ['#fbbf24', '#34d399', '#38bdf8', '#f472b6'], 36);
+            addFloatingText(player.box.x, player.box.y - 36, `LEVEL ${player.level}! +2 ❤️`, '#fde047');
 
-            if (state.playerCount === 1) {
-                document.getElementById('levelUpSubtext').textContent = `Welcome to Level ${player.level}!`;
-                document.getElementById('levelUpHeartsText').textContent = `❤️ +2 Hearts Restored! (Total: ${player.hearts})`;
-                levelUpBanner.classList.remove('hidden');
-
-                spawnParticles(state.width * 0.3, state.height * 0.4, ['#fbbf24', '#38bdf8', '#34d399', '#f472b6'], 30);
-                spawnParticles(state.width * 0.7, state.height * 0.4, ['#fbbf24', '#a78bfa', '#fb923c', '#34d399'], 30);
-            } else {
-                const suffix = player.id === 0 ? 'P1' : 'P2';
-                document.getElementById(`levelUpSubtext${suffix}`).textContent = `Welcome to Level ${player.level}!`;
-                document.getElementById(`levelUpHeartsText${suffix}`).textContent = `❤️ +2 Hearts! (Total: ${player.hearts})`;
-                document.getElementById(`levelUpBanner${suffix}`).classList.remove('hidden');
-
-                const laneCenter = player.laneLeft + player.laneWidth * 0.5;
-                spawnParticles(laneCenter, state.height * 0.42, ['#fbbf24', '#38bdf8', '#34d399', '#f472b6'], 35);
-            }
-
-            updateHUD();
             setNewQuestionForPlayer(player);
             spawnInitialWaveForPlayer(player);
+            updateHUD();
+            showLevelUpBannerForPlayer(player, heartsRecovered);
+        }
+
+        function launchRecordFireworks() {
+            const colors = ['#fbbf24', '#f472b6', '#38bdf8', '#34d399', '#a78bfa', '#fb7185'];
+            const burstCount = 7;
+
+            for (let b = 0; b < burstCount; b++) {
+                const cx = state.width * (0.15 + Math.random() * 0.7);
+                const cy = state.height * (0.16 + Math.random() * 0.42);
+                const color = colors[b % colors.length];
+                const sparks = 22;
+
+                for (let i = 0; i < sparks; i++) {
+                    const angle = (Math.PI * 2 * i) / sparks + (Math.random() - 0.5) * 0.2;
+                    const speed = 90 + Math.random() * 190;
+                    state.fireworks.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: Math.random() * 3.5 + 2.2,
+                        color,
+                        alpha: 1,
+                        decay: 0.75 + Math.random() * 0.55,
+                        trail: []
+                    });
+                }
+            }
+        }
+
+        function triggerGameOver() {
+            resetMovementKeys();
+            state.status = 'GAMEOVER';
+            hideAllInGameOverlays();
+            sfx.playGameOver();
+
+            const p1 = state.players[0];
+            const p2 = state.players[1];
+
+            const singleCards = document.getElementById('singlePlayerScoreCards');
+            const twoCards = document.getElementById('twoPlayerScoreCards');
+            const gameOverTitle = document.getElementById('gameOverTitle');
+            const gameOverSubtitle = document.getElementById('gameOverSubtitle');
+
+            let scoreForRecordStars = p1.totalStars;
+            let scoreForRecordLevel = p1.level;
+
+            if (state.playerCount === 1) {
+                singleCards.classList.remove('hidden');
+                twoCards.classList.add('hidden');
+                document.getElementById('finalTotalStars').textContent = p1.totalStars;
+                document.getElementById('finalHighestLevel').textContent = p1.level;
+                gameOverTitle.textContent = 'Great Effort!';
+                gameOverSubtitle.textContent = 'Your Space Box ran out of hearts, but you did awesome!';
+            } else {
+                singleCards.classList.add('hidden');
+                twoCards.classList.remove('hidden');
+                document.getElementById('finalP1Stars').textContent = p1.totalStars;
+                document.getElementById('finalP1Level').textContent = p1.level;
+                document.getElementById('finalP2Stars').textContent = p2.totalStars;
+                document.getElementById('finalP2Level').textContent = p2.level;
+
+                if (p1.totalStars > p2.totalStars) {
+                    gameOverTitle.textContent = 'Player 1 Wins!';
+                    gameOverSubtitle.textContent = `Player 1 collected ${p1.totalStars} stars vs Player 2's ${p2.totalStars}!`;
+                } else if (p2.totalStars > p1.totalStars) {
+                    gameOverTitle.textContent = 'Player 2 Wins!';
+                    gameOverSubtitle.textContent = `Player 2 collected ${p2.totalStars} stars vs Player 1's ${p1.totalStars}!`;
+                } else {
+                    gameOverTitle.textContent = "It's a Tie!";
+                    gameOverSubtitle.textContent = `Both players earned ${p1.totalStars} stars together!`;
+                }
+
+                const topPlayer = p2.totalStars > p1.totalStars ? p2 : p1;
+                scoreForRecordStars = topPlayer.totalStars;
+                scoreForRecordLevel = Math.max(p1.level, p2.level);
+            }
+
+            const prevBestStars = bestScore.stars;
+            const prevBestLevel = bestScore.level;
+            const brokeRecord = (scoreForRecordStars > 0) && (
+                scoreForRecordStars > prevBestStars ||
+                (scoreForRecordStars === prevBestStars && scoreForRecordLevel > prevBestLevel)
+            );
+
+            updateBestScoreFromRun(scoreForRecordStars, scoreForRecordLevel);
+            renderOperationAccuracyRadarChart();
+            gameOverScreen.classList.remove('hidden');
+
+            if (brokeRecord) {
+                launchRecordFireworks();
+            }
+        }
+
+        function eliminatePlayerInTwoPlayerMode(player) {
+            player.active = false;
+            player.bubbles = [];
+            if (player.id === 0) {
+                levelUpBannerP1.classList.add('hidden');
+                document.getElementById('elimStarsP1').textContent = player.totalStars;
+                document.getElementById('elimLevelP1').textContent = player.level;
+                eliminatedBannerP1.classList.remove('hidden');
+            } else {
+                levelUpBannerP2.classList.add('hidden');
+                document.getElementById('elimStarsP2').textContent = player.totalStars;
+                document.getElementById('elimLevelP2').textContent = player.level;
+                eliminatedBannerP2.classList.remove('hidden');
+            }
+
+            if (!state.players[0].active && !state.players[1].active) {
+                triggerGameOver();
+            }
         }
 
         function handleBubbleCatchForPlayer(player, bubble) {
@@ -1549,231 +1633,184 @@
             recordOperationAttempt(player, player.question.operator, isCorrect);
 
             if (isCorrect) {
-                sfx.playCorrect();
-                player.levelStars += 1;
                 player.totalStars += 1;
+                player.levelStars += 1;
                 player.box.expression = 'yay';
-                player.box.expressionTimer = 0.75;
-                player.box.bounceOffset = 12;
+                player.box.expressionTimer = 0.65;
+                player.box.bounceOffset = -10;
 
-                spawnParticles(bubble.x, bubble.y, ['#fde047', '#fbbf24', '#34d399', '#38bdf8'], 24);
-                spawnFloatingText(bubble.x, bubble.y - 20, '+1 ⭐', '#fde047');
+                sfx.playCorrect();
+                spawnBurst(bubble.x, bubble.y, ['#fde047', '#38bdf8', '#34d399', '#f472b6'], 20);
+                addFloatingText(bubble.x, bubble.y - 12, '+1 ⭐', '#fde047');
 
                 if (player.levelStars >= STARS_PER_LEVEL) {
+                    updateHUD();
                     triggerLevelUpForPlayer(player);
                 } else {
-                    updateHUD();
                     setNewQuestionForPlayer(player);
+                    updateHUD();
                 }
             } else {
-                sfx.playWrong();
                 player.hearts = Math.max(0, player.hearts - 1);
                 player.box.expression = 'oops';
-                player.box.expressionTimer = 0.8;
+                player.box.expressionTimer = 0.75;
                 player.shakeTimer = 0.35;
 
-                spawnParticles(bubble.x, bubble.y, ['#fb7185', '#f43f5e', '#fda4af'], 18);
-                spawnFloatingText(bubble.x, bubble.y - 20, '-1 ❤️', '#fb7185');
+                sfx.playWrong();
+                spawnBurst(bubble.x, bubble.y, ['#fb7185', '#f87171', '#fca5a5'], 14);
+                addFloatingText(bubble.x, bubble.y - 12, `${bubble.value} • -1 ❤️`, '#fb7185');
                 updateHUD();
 
                 if (player.hearts <= 0) {
-                    player.active = false;
-                    player.bubbles = [];
-
-                    if (state.playerCount === 2) {
-                        const suffix = player.id === 0 ? 'P1' : 'P2';
-                        document.getElementById(`elimStars${suffix}`).textContent = player.totalStars;
-                        document.getElementById(`elimLevel${suffix}`).textContent = player.level;
-                        document.getElementById(`eliminatedBanner${suffix}`).classList.remove('hidden');
-                        document.getElementById(`levelUpBanner${suffix}`).classList.add('hidden');
-                    }
-
-                    const anyPlayerStillActive = state.players.some(p => p.active);
-                    if (!anyPlayerStillActive) {
+                    if (state.playerCount === 1) {
                         triggerGameOver();
+                    } else {
+                        eliminatePlayerInTwoPlayerMode(player);
                     }
                 }
             }
         }
 
-        function triggerGameOver() {
-            state.status = 'GAMEOVER';
-            sfx.playGameOver();
-            hudContainer.classList.add('hidden');
-            hud2PContainer.classList.add('hidden');
-            hideAllInGameOverlays();
-
-            const p1 = state.players[0];
-            const p2 = state.players[1];
-            const runBestStars = state.playerCount === 1
-                ? p1.totalStars
-                : Math.max(p1.totalStars, p2.totalStars);
-            const runBestLevel = state.playerCount === 1
-                ? p1.level
-                : Math.max(p1.level, p2.level);
-
-            const prevBest = { ...bestScore };
-            updateBestScoreFromRun(runBestStars, runBestLevel);
-            const brokeRecord = (runBestStars > 0) && (
-                runBestStars > prevBest.stars ||
-                (runBestStars === prevBest.stars && runBestLevel > prevBest.level)
-            );
-
-            if (brokeRecord) {
-                playRecordFireworks();
+        // --- 8. VISUAL EFFECTS HELPERS ---
+        function spawnBurst(x, y, colors, count) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = 70 + Math.random() * 180;
+                state.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 40,
+                    size: Math.random() * 5 + 3,
+                    color: colors[i % colors.length],
+                    alpha: 1,
+                    decay: 1.4 + Math.random() * 0.8
+                });
             }
+        }
+
+        function addFloatingText(x, y, text, color) {
+            const clampedX = Math.max(60, Math.min(state.width - 60, x));
+            state.floatingTexts.push({
+                x: clampedX,
+                y,
+                vy: -55,
+                text,
+                color,
+                alpha: 1,
+                decay: 1.15
+            });
+        }
+
+        // --- 9. UPDATE & RENDER LOOP ---
+        function triggerTapStepBoost(player, dir) {
+            if (!state.wirelessBoost || !player || !player.active) return;
+            // Gentle nudge on initial key press so single taps stay controlled and accurate
+            const tapImpulse = Math.max(24, player.laneWidth * 0.045);
+            player.box.targetX += dir * tapImpulse;
+        }
+
+        function updatePlayerMovement(player, dt) {
+            if (!player.active) return;
+
+            const moveSpeed = state.wirelessBoost
+                ? Math.max(380, player.laneWidth * 0.85)
+                : Math.max(340, player.laneWidth * 0.75);
+            let moveDir = 0;
 
             if (state.playerCount === 1) {
-                document.getElementById('gameOverTitle').textContent = 'Great Effort!';
-                document.getElementById('gameOverSubtitle').textContent = 'Your Space Box ran out of hearts, but you did awesome!';
-                document.getElementById('singlePlayerScoreCards').classList.remove('hidden');
-                document.getElementById('twoPlayerScoreCards').classList.add('hidden');
-
-                document.getElementById('finalTotalStars').textContent = p1.totalStars;
-                document.getElementById('finalHighestLevel').textContent = p1.level;
-            } else {
-                document.getElementById('singlePlayerScoreCards').classList.add('hidden');
-                document.getElementById('twoPlayerScoreCards').classList.remove('hidden');
-
-                document.getElementById('finalP1Stars').textContent = p1.totalStars;
-                document.getElementById('finalP1Level').textContent = p1.level;
-                document.getElementById('finalP2Stars').textContent = p2.totalStars;
-                document.getElementById('finalP2Level').textContent = p2.level;
-
-                if (p1.totalStars > p2.totalStars) {
-                    document.getElementById('gameOverTitle').textContent = '🏆 Player 1 Wins!';
-                    document.getElementById('gameOverSubtitle').textContent = 'Awesome teamwork and super math skills from both players!';
-                } else if (p2.totalStars > p1.totalStars) {
-                    document.getElementById('gameOverTitle').textContent = '🏆 Player 2 Wins!';
-                    document.getElementById('gameOverSubtitle').textContent = 'Awesome teamwork and super math skills from both players!';
-                } else {
-                    document.getElementById('gameOverTitle').textContent = '🤝 Super Tie Game!';
-                    document.getElementById('gameOverSubtitle').textContent = 'Both Space Explorers tied with the exact same stars!';
-                }
+                if (state.keys.a || state.keys.arrowLeft) moveDir -= 1;
+                if (state.keys.d || state.keys.arrowRight) moveDir += 1;
+            } else if (player.id === 0) {
+                if (state.keys.a) moveDir -= 1;
+                if (state.keys.d) moveDir += 1;
+            } else if (player.id === 1) {
+                if (state.keys.arrowLeft) moveDir -= 1;
+                if (state.keys.arrowRight) moveDir += 1;
             }
 
-            renderOperationAccuracyRadarChart();
-            gameOverScreen.classList.remove('hidden');
+            if (moveDir !== 0) {
+                player.box.targetX += moveDir * moveSpeed * dt;
+            }
+
+            const halfW = player.box.width / 2;
+            const minX = player.laneLeft + halfW + 8;
+            const maxX = Math.max(minX, player.laneLeft + player.laneWidth - halfW - 8);
+            player.box.targetX = Math.max(minX, Math.min(maxX, player.box.targetX));
+
+            // Smoothly track targetX without overshooting on single key presses
+            const smoothingRate = state.wirelessBoost ? 14 : 18;
+            const smoothFactor = 1 - Math.exp(-smoothingRate * dt);
+            player.box.x += (player.box.targetX - player.box.x) * smoothFactor;
+
+            if (player.box.bounceOffset < 0) {
+                player.box.bounceOffset = Math.min(0, player.box.bounceOffset + 45 * dt);
+            }
+            if (player.box.expressionTimer > 0) {
+                player.box.expressionTimer -= dt;
+                if (player.box.expressionTimer <= 0) {
+                    player.box.expression = 'happy';
+                }
+            }
+            if (player.shakeTimer > 0) {
+                player.shakeTimer = Math.max(0, player.shakeTimer - dt);
+            }
         }
 
-        // --- 9. UPDATE & RENDER LOOP (60 FPS) ---
-        function update(dt) {
-            for (let i = state.fireworks.length - 1; i >= 0; i--) {
-                const fw = state.fireworks[i];
-                fw.trail.push({ x: fw.x, y: fw.y, alpha: fw.alpha * 0.55 });
-                if (fw.trail.length > 6) {
-                    fw.trail.shift();
+        function updatePlayerGameplay(player, dt) {
+            if (!player.active) return;
+
+            if (player.levelUpBannerTimer > 0) {
+                player.levelUpBannerTimer -= dt;
+                if (player.levelUpBannerTimer <= 0) {
+                    hideLevelUpBannerForPlayer(player);
                 }
-                fw.x += fw.vx * dt;
-                fw.y += fw.vy * dt;
-                fw.vx *= 0.985;
-                fw.vy = fw.vy * 0.985 + 160 * dt;
-                fw.life -= dt;
-                fw.alpha = Math.max(0, fw.life / fw.maxLife);
-                if (fw.life <= 0) {
-                    state.fireworks.splice(i, 1);
-                }
+                return;
             }
 
-            if (state.status !== 'PLAYING') return;
+            player.spawnTimer -= dt;
+            if (player.spawnTimer <= 0) {
+                spawnBubbleForPlayer(player);
+                player.spawnTimer = getSpawnIntervalForLevel(player.level);
+            }
 
-            for (let idx = 0; idx < state.players.length; idx++) {
-                const player = state.players[idx];
-                if (!player.active) continue;
+            const boxLeft = player.box.x - player.box.width / 2 - 6;
+            const boxRight = player.box.x + player.box.width / 2 + 6;
+            const boxTop = player.box.y - 4;
+            const boxBottom = player.box.y + player.box.height;
 
-                // Pause only this player's falling numbers & collisions while their Level Up banner is active
-                if (player.levelUpBannerTimer > 0) {
-                    player.levelUpBannerTimer -= dt;
-                    if (player.levelUpBannerTimer <= 0) {
-                        player.levelUpBannerTimer = 0;
-                        if (state.playerCount === 1) {
-                            levelUpBanner.classList.add('hidden');
-                        } else {
-                            document.getElementById(player.id === 0 ? 'levelUpBannerP1' : 'levelUpBannerP2').classList.add('hidden');
-                        }
+            for (let i = player.bubbles.length - 1; i >= 0; i--) {
+                const b = player.bubbles[i];
+                b.y += b.speed * dt;
+                b.wobblePhase += b.wobbleSpeed * dt;
+
+                const drawX = b.x + Math.sin(b.wobblePhase) * b.wobbleAmp;
+
+                const hitX = drawX + b.radius * 0.78 >= boxLeft && drawX - b.radius * 0.78 <= boxRight;
+                const hitY = b.y + b.radius * 0.78 >= boxTop && b.y - b.radius * 0.78 <= boxBottom;
+
+                if (hitX && hitY) {
+                    player.bubbles.splice(i, 1);
+                    handleBubbleCatchForPlayer(player, b);
+                    if (state.status !== 'PLAYING' || !player.active || player.levelUpBannerTimer > 0) {
+                        break;
                     }
                     continue;
                 }
 
-                if (player.shakeTimer > 0) {
-                    player.shakeTimer = Math.max(0, player.shakeTimer - dt);
+                if (b.y - b.radius > state.height + 20) {
+                    player.bubbles.splice(i, 1);
                 }
+            }
+        }
 
-                if (player.box.expressionTimer > 0) {
-                    player.box.expressionTimer -= dt;
-                    if (player.box.expressionTimer <= 0) {
-                        player.box.expression = 'happy';
-                    }
-                }
-                if (player.box.bounceOffset > 0) {
-                    player.box.bounceOffset = Math.max(0, player.box.bounceOffset - dt * 45);
-                }
-
-                const keySpeed = Math.max(460, player.laneWidth * 0.85);
-                if (state.playerCount === 1) {
-                    if (state.keys.a || state.keys.arrowLeft) {
-                        player.box.targetX -= keySpeed * dt;
-                    }
-                    if (state.keys.d || state.keys.arrowRight) {
-                        player.box.targetX += keySpeed * dt;
-                    }
-                } else if (player.id === 0) {
-                    if (state.keys.a) {
-                        player.box.targetX -= keySpeed * dt;
-                    }
-                    if (state.keys.d) {
-                        player.box.targetX += keySpeed * dt;
-                    }
-                } else {
-                    if (state.keys.arrowLeft) {
-                        player.box.targetX -= keySpeed * dt;
-                    }
-                    if (state.keys.arrowRight) {
-                        player.box.targetX += keySpeed * dt;
-                    }
-                }
-
-                const halfW = player.box.width / 2;
-                const minX = player.laneLeft + halfW + 8;
-                const maxX = Math.max(minX, player.laneLeft + player.laneWidth - halfW - 8);
-                player.box.targetX = Math.max(minX, Math.min(maxX, player.box.targetX));
-
-                const lerpFactor = 1 - Math.pow(0.0008, dt);
-                player.box.x += (player.box.targetX - player.box.x) * lerpFactor;
-
-                player.spawnTimer -= dt;
-                if (player.spawnTimer <= 0) {
-                    spawnBubbleForPlayer(player);
-                    player.spawnTimer = getSpawnInterval(player.level);
-                }
-
-                const boxLeft = player.box.x - halfW + 6;
-                const boxRight = player.box.x + halfW - 6;
-                const boxTop = player.box.y + player.box.bounceOffset;
-                const boxBottom = boxTop + player.box.height;
-
-                for (let i = player.bubbles.length - 1; i >= 0; i--) {
-                    const b = player.bubbles[i];
-                    b.y += b.vy * dt;
-                    b.wobblePhase += dt * 2.2;
-
-                    const visualX = b.x + Math.sin(b.wobblePhase) * b.wobbleAmp;
-
-                    const closestX = Math.max(boxLeft, Math.min(visualX, boxRight));
-                    const closestY = Math.max(boxTop, Math.min(b.y, boxBottom));
-                    const dx = visualX - closestX;
-                    const dy = b.y - closestY;
-
-                    if (dx * dx + dy * dy <= (b.radius * 0.92) * (b.radius * 0.92)) {
-                        player.bubbles.splice(i, 1);
-                        handleBubbleCatchForPlayer(player, b);
-                        if (state.status !== 'PLAYING' || !player.active || player.levelUpBannerTimer > 0) break;
-                        continue;
-                    }
-
-                    if (b.y - b.radius > state.height + 30) {
-                        player.bubbles.splice(i, 1);
-                    }
+        function update(dt) {
+            if (state.status === 'PLAYING') {
+                for (let i = 0; i < state.playerCount; i++) {
+                    const player = state.players[i];
+                    updatePlayerMovement(player, dt);
+                    updatePlayerGameplay(player, dt);
+                    if (state.status !== 'PLAYING') break;
                 }
             }
 
@@ -1781,21 +1818,35 @@
                 const p = state.particles[i];
                 p.x += p.vx * dt;
                 p.y += p.vy * dt;
-                p.vy += 420 * dt;
-                p.life -= dt;
-                p.alpha = Math.max(0, p.life / p.maxLife);
-                if (p.life <= 0) {
+                p.vy += 260 * dt;
+                p.alpha -= p.decay * dt;
+                if (p.alpha <= 0) {
                     state.particles.splice(i, 1);
                 }
             }
 
             for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
                 const ft = state.floatingTexts[i];
-                ft.y -= 65 * dt;
-                ft.life -= dt;
-                ft.alpha = Math.max(0, ft.life);
-                if (ft.life <= 0) {
+                ft.y += ft.vy * dt;
+                ft.alpha -= ft.decay * dt;
+                if (ft.alpha <= 0) {
                     state.floatingTexts.splice(i, 1);
+                }
+            }
+
+            for (let i = state.fireworks.length - 1; i >= 0; i--) {
+                const fw = state.fireworks[i];
+                fw.trail.push({ x: fw.x, y: fw.y, alpha: fw.alpha });
+                if (fw.trail.length > 5) {
+                    fw.trail.shift();
+                }
+                fw.x += fw.vx * dt;
+                fw.y += fw.vy * dt;
+                fw.vy += 120 * dt;
+                fw.vx *= 0.985;
+                fw.alpha -= fw.decay * dt;
+                if (fw.alpha <= 0) {
+                    state.fireworks.splice(i, 1);
                 }
             }
         }
@@ -1804,32 +1855,22 @@
             ctx.clearRect(0, 0, state.width, state.height);
 
             for (const s of state.bgStars) {
-                const twinkle = 0.55 + 0.45 * Math.sin(timeSec * s.twinkleSpeed + s.phase);
+                const twinkle = 0.5 + 0.5 * Math.sin(timeSec * s.twinkleSpeed + s.phase);
+                ctx.save();
+                ctx.globalAlpha = s.alpha * (0.45 + 0.55 * twinkle);
+                ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha * twinkle})`;
                 ctx.fill();
+                ctx.restore();
             }
 
-            const floorGrad = ctx.createLinearGradient(0, state.height - 130, 0, state.height);
-            floorGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
-            floorGrad.addColorStop(1, 'rgba(56, 189, 248, 0.16)');
-            ctx.fillStyle = floorGrad;
-            ctx.fillRect(0, state.height - 130, state.width, 130);
-
-            if (state.playerCount === 2) {
-                const midX = state.width / 2;
+            if (state.playerCount === 2 && (state.status === 'PLAYING' || state.status === 'PAUSED')) {
+                const midX = Math.floor(state.width / 2);
                 ctx.save();
-                const divGrad = ctx.createLinearGradient(midX - 6, 0, midX + 6, 0);
-                divGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
-                divGrad.addColorStop(0.5, 'rgba(226, 232, 240, 0.45)');
-                divGrad.addColorStop(1, 'rgba(244, 114, 182, 0)');
-                ctx.fillStyle = divGrad;
-                ctx.fillRect(midX - 6, 0, 12, state.height);
-
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-                ctx.lineWidth = 2;
-                ctx.setLineDash([10, 10]);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([12, 10]);
                 ctx.beginPath();
                 ctx.moveTo(midX, 0);
                 ctx.lineTo(midX, state.height);
@@ -1845,50 +1886,47 @@
 
                 ctx.save();
 
-                ctx.shadowColor = b.palette.glow;
-                ctx.shadowBlur = 18;
-
-                const grad = ctx.createRadialGradient(
-                    drawX - b.radius * 0.3,
-                    drawY - b.radius * 0.3,
-                    b.radius * 0.12,
-                    drawX,
-                    drawY,
-                    b.radius
-                );
-                grad.addColorStop(0, b.palette.top);
-                grad.addColorStop(1, b.palette.mid);
-
+                ctx.strokeStyle = b.palette.glow;
+                ctx.lineWidth = 5;
                 ctx.beginPath();
-                ctx.arc(drawX, drawY, b.radius, 0, Math.PI * 2);
-                ctx.fillStyle = grad;
-                ctx.fill();
-
-                ctx.shadowBlur = 0;
-                ctx.lineWidth = 4;
-                ctx.strokeStyle = b.palette.border;
+                ctx.arc(drawX, drawY, b.radius + 3, 0, Math.PI * 2);
                 ctx.stroke();
 
+                ctx.fillStyle = b.palette.mid;
+                ctx.strokeStyle = b.palette.border;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(drawX, drawY, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = b.palette.top;
+                ctx.beginPath();
+                ctx.arc(drawX, drawY - b.radius * 0.16, b.radius * 0.72, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
                 ctx.beginPath();
                 ctx.ellipse(
-                    drawX - b.radius * 0.32,
+                    drawX - b.radius * 0.28,
                     drawY - b.radius * 0.34,
-                    b.radius * 0.26,
-                    b.radius * 0.14,
-                    -Math.PI / 4,
+                    b.radius * 0.28,
+                    b.radius * 0.15,
+                    -0.55,
                     0,
                     Math.PI * 2
                 );
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
                 ctx.fill();
 
-                const fontSize = Math.round(b.radius * 0.92);
+                const fontSize = b.value >= 100
+                    ? Math.round(b.radius * 0.78)
+                    : Math.round(b.radius * 0.96);
                 ctx.font = `700 ${fontSize}px 'Fredoka', sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
 
-                ctx.lineWidth = 6;
-                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
                 ctx.strokeText(String(b.value), drawX, drawY + 2);
 
                 ctx.fillStyle = '#ffffff';
@@ -2063,8 +2101,6 @@
 
                 fwCtx.save();
                 fwCtx.globalAlpha = fw.alpha;
-                fwCtx.shadowColor = fw.color;
-                fwCtx.shadowBlur = 12;
                 fwCtx.fillStyle = fw.color;
                 fwCtx.beginPath();
                 fwCtx.arc(fw.x, fw.y, fw.size, 0, Math.PI * 2);
@@ -2089,14 +2125,12 @@
                 const player = state.players[i];
                 ctx.save();
 
-                // Apply lane clipping in 2-player mode so orbs/effects stay cleanly in each half
                 if (activeCount === 2) {
                     ctx.beginPath();
                     ctx.rect(player.laneLeft, 0, player.laneWidth, state.height);
                     ctx.clip();
                 }
 
-                // Subtle screen shake on wrong catch
                 if (player.shakeTimer > 0) {
                     const intensity = (player.shakeTimer / 0.35) * 8;
                     const sx = (Math.random() - 0.5) * intensity * 2;
@@ -2163,7 +2197,7 @@
 
             document.querySelectorAll('.player-count-btn').forEach(b => {
                 const active = Number(b.dataset.players) === normalizedCount;
-                b.className = `player-count-btn py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base border-2 transition cursor-pointer ${
+                b.className = `player-count-btn py-2 px-3 rounded-xl font-bold text-sm sm:text-base border-2 transition cursor-pointer ${
                     active
                         ? 'bg-sky-500 text-slate-950 border-sky-200 shadow'
                         : 'bg-slate-700 text-white border-transparent hover:bg-slate-600'
@@ -2178,7 +2212,6 @@
         window.addEventListener('keydown', (e) => {
             if (e.repeat) return;
 
-            // Global 'P' Hotkey for Pause / Resume
             if (e.key === 'p' || e.key === 'P') {
                 if (state.status === 'PLAYING') {
                     e.preventDefault();
@@ -2192,7 +2225,6 @@
                 }
             }
 
-            // 'Enter' Hotkey for Start, Restart, and Resume
             if (e.key === 'Enter') {
                 if (state.status === 'START') {
                     e.preventDefault();
@@ -2211,7 +2243,6 @@
                 }
             }
 
-            // Start Screen: Switch between 1-Player and 2-Player mode with Arrow keys (or A/D)
             if (state.status === 'START') {
                 if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
                     e.preventDefault();
@@ -2226,16 +2257,34 @@
             }
 
             if (e.key === 'a' || e.key === 'A') {
+                const wasDown = state.keys.a;
                 state.keys.a = true;
+                if (!wasDown && state.status === 'PLAYING') {
+                    triggerTapStepBoost(state.players[0], -1);
+                }
             }
             if (e.key === 'd' || e.key === 'D') {
+                const wasDown = state.keys.d;
                 state.keys.d = true;
+                if (!wasDown && state.status === 'PLAYING') {
+                    triggerTapStepBoost(state.players[0], 1);
+                }
             }
             if (e.key === 'ArrowLeft') {
+                const wasDown = state.keys.arrowLeft;
                 state.keys.arrowLeft = true;
+                if (!wasDown && state.status === 'PLAYING') {
+                    const targetPlayer = state.playerCount === 2 ? state.players[1] : state.players[0];
+                    triggerTapStepBoost(targetPlayer, -1);
+                }
             }
             if (e.key === 'ArrowRight') {
+                const wasDown = state.keys.arrowRight;
                 state.keys.arrowRight = true;
+                if (!wasDown && state.status === 'PLAYING') {
+                    const targetPlayer = state.playerCount === 2 ? state.players[1] : state.players[0];
+                    triggerTapStepBoost(targetPlayer, 1);
+                }
             }
             if (e.key === 'Escape' && state.status === 'PLAYING') {
                 pauseGame();
@@ -2265,28 +2314,15 @@
             });
         });
 
-        const modeDescriptions = {
-            adaptive: '🌟 <strong>Adaptive Adventure:</strong> Starts easy (+), unlocks −, ×, and ÷ as you level up!',
-            '+': '➕ <strong>Addition Focus:</strong> Practice adding numbers with adaptive level difficulty!',
-            '-': '➖ <strong>Subtraction Focus:</strong> Practice subtracting numbers with adaptive level difficulty!',
-            '×': '✖️ <strong>Multiplication Focus:</strong> Practice beginner multiplication tables as you level up!',
-            '÷': '➗ <strong>Division Focus:</strong> Practice whole-number division problems as you level up!'
-        };
-
-        function syncModeButtons(selectedMode) {
-            mathEngine.practiceMode = selectedMode;
-            document.getElementById('modeDescription').innerHTML = modeDescriptions[selectedMode] || '';
-
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                const active = btn.dataset.mode === selectedMode;
-                btn.className = btn.dataset.mode === 'adaptive'
-                    ? `mode-btn col-span-5 sm:col-span-1 py-2 px-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${active ? 'bg-emerald-500 text-slate-950 border-emerald-300 shadow' : 'bg-slate-700 text-white border-transparent hover:bg-slate-600'}`
-                    : `mode-btn py-2 px-2 rounded-xl font-bold text-base sm:text-lg border-2 transition ${active ? 'bg-emerald-500 text-slate-950 border-emerald-300 shadow' : 'bg-slate-700 text-white border-transparent hover:bg-slate-600'}`;
-            });
-
-            document.querySelectorAll('.pause-mode-btn').forEach(btn => {
-                const active = btn.dataset.mode === selectedMode;
-                btn.className = `pause-mode-btn py-2 rounded-xl font-bold text-xs sm:text-sm transition ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white hover:bg-slate-600'}`;
+        const btnWirelessBoost = document.getElementById('btnWirelessBoost');
+        if (btnWirelessBoost) {
+            btnWirelessBoost.addEventListener('click', () => {
+                state.wirelessBoost = !state.wirelessBoost;
+                btnWirelessBoost.setAttribute('aria-pressed', String(state.wirelessBoost));
+                btnWirelessBoost.textContent = state.wirelessBoost ? 'ON' : 'OFF';
+                btnWirelessBoost.className = state.wirelessBoost
+                    ? 'shrink-0 px-3 py-1.5 rounded-xl font-bold text-xs bg-emerald-500 text-slate-950 border border-emerald-200 transition cursor-pointer'
+                    : 'shrink-0 px-3 py-1.5 rounded-xl font-bold text-xs bg-slate-700 text-slate-300 border border-slate-500 transition cursor-pointer';
             });
         }
 
