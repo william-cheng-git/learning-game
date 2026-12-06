@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>中文配對大冒險 | Chinese Memory Match</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC for clear Traditional Chinese & Fredoka for playful rounded UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Custom Game Styles & 3D Card Flip Mechanics */
+    :root {
+      --font-tc: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      --font-ui: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #ffedd5 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .tc-font {
+      font-family: var(--font-tc);
+    }
+
+    /* 3D Perspective Container */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .card-container.flipped .card-inner,
+    .card-container.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.12), 0 12px 20px rgba(15, 23, 42, 0.1);
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .card-container:not(.flipped):not(.matched):hover .card-face.card-back {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 rgba(30, 58, 138, 0.25), 0 14px 24px rgba(30, 58, 138, 0.2);
+    }
+
+    .card-container:not(.flipped):not(.matched):active .card-face.card-back {
+      transform: translateY(3px);
+      box-shadow: 0 4px 0 rgba(30, 58, 138, 0.25);
+    }
+
+    /* Playful Rocket & Star Card Back */
+    .card-back {
+      background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+      border: 4px solid #93c5fd;
+      color: white;
+      overflow: hidden;
+    }
+
+    .card-back-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.18;
+      background-image: radial-gradient(#ffffff 2px, transparent 2px), radial-gradient(#fde047 2px, transparent 2px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    /* Card Front Base */
+    .card-front {
+      transform: rotateY(180deg);
+      background: #ffffff;
+    }
+
+    /* Distinct Visual Styling: Image Cards vs Traditional Chinese Word Cards */
+    .card-front.type-image {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 4px solid #f59e0b;
+    }
+
+    .card-front.type-word {
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 4px solid #0284c7;
+    }
+
+    /* Matched Celebration Glow & Bounce */
+    .card-container.matched .card-front {
+      border-color: #22c55e;
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+      box-shadow: 0 6px 0 #16a34a, 0 0 20px rgba(34, 197, 94, 0.45);
+    }
+
+    @keyframes matchPop {
+      0% { transform: rotateY(180deg) scale(1); }
+      45% { transform: rotateY(180deg) scale(1.1); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    .card-container.just-matched .card-inner {
+      animation: matchPop 0.55s ease-out;
+    }
+
+    @keyframes mismatchShake {
+      0%, 100% { transform: rotateY(180deg) translateX(0); }
+      20% { transform: rotateY(180deg) translateX(-8px) rotateZ(-2deg); }
+      40% { transform: rotateY(180deg) translateX(8px) rotateZ(2deg); }
+      60% { transform: rotateY(180deg) translateX(-6px); }
+      80% { transform: rotateY(180deg) translateX(6px); }
+    }
+
+    .card-container.mismatch .card-inner {
+      animation: mismatchShake 0.45s ease-in-out;
+    }
+
+    /* Chunky Tactile Buttons */
+    .btn-3d {
+      transition: all 0.12s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Responsive Typography inside cards */
+    .emoji-art {
+      font-size: clamp(2.5rem, 6.5vw, 4.75rem);
+      line-height: 1.1;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.12));
+    }
+
+    .tc-word-text {
+      font-size: clamp(1.75rem, 4.8vw, 3.35rem);
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+    }
+
+    .tc-word-text.three-chars {
+      font-size: clamp(1.45rem, 3.8vw, 2.65rem);
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between p-2 sm:p-4 select-none">
+
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- TOP HEADER & CONTROLS -->
+  <header class="w-full max-w-5xl mx-auto flex flex-col gap-2 z-10">
+    <!-- Row 1: Title, Stats & Audio/Helper Toggles -->
+    <div class="bg-white/90 backdrop-blur-md rounded-2xl px-3 py-2 sm:px-5 sm:py-3 shadow-md border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl sm:text-3xl shadow-inner border-2 border-amber-200">
+          🚀
+        </div>
+        <div>
+          <h1 class="tc-font font-black text-lg sm:text-2xl text-slate-800 leading-tight">
+            中文配對大冒險
+          </h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-500">
+            圖畫配中文字 • Picture &amp; Word Match
+          </p>
+        </div>
+      </div>
+
+      <!-- Progress Stars & Move Counter -->
+      <div class="flex items-center gap-2 sm:gap-4 bg-slate-100/90 px-3 py-1.5 rounded-xl border border-slate-200">
+        <!-- Pairs Found -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg sm:text-xl">⭐</span>
+          <div class="text-left">
+            <div class="text-[10px] font-bold text-slate-400 uppercase leading-none">配對 Pairs</div>
+            <div id="pairs-counter" class="font-bold text-sm sm:text-base text-amber-600 leading-tight">0 / 6</div>
+          </div>
+        </div>
+        <div class="h-6 w-[1px] bg-slate-300"></div>
+        <!-- Moves -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg sm:text-xl">👣</span>
+          <div class="text-left">
+            <div class="text-[10px] font-bold text-slate-400 uppercase leading-none">步數 Moves</div>
+            <div id="moves-counter" class="font-bold text-sm sm:text-base text-sky-600 leading-tight">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Toggles & Peek Helper -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Voice Pronunciation Toggle -->
+        <button id="btn-voice" onclick="toggleVoice()" title="語音朗讀 Voice Pronunciation"
+          class="btn-3d px-2.5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-emerald-700">
+          <span id="icon-voice">🗣️</span>
+          <span class="hidden md:inline">語音</span>
+        </button>
+
+        <!-- Sound Effects Toggle -->
+        <button id="btn-sfx" onclick="toggleSfx()" title="音效 Sound Effects"
+          class="btn-3d px-2.5 py-2 rounded-xl bg-sky-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-sky-700">
+          <span id="icon-sfx">🔊</span>
+          <span class="hidden md:inline">音效</span>
+        </button>
+
+        <!-- Pinyin Helper Toggle -->
+        <button id="btn-pinyin" onclick="togglePinyin()" title="拼音提示 Show Pinyin Helper"
+          class="btn-3d px-2.5 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-slate-400">
+          <span>拼</span>
+          <span class="hidden sm:inline text-xs">拼音</span>
+        </button>
+
+        <!-- Peek Button (偷看) -->
+        <button id="btn-peek" onclick="triggerPeek()" title="偷看全部卡片2秒 Peek Cards"
+          class="btn-3d px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-amber-600">
+          <span>👀</span>
+          <span class="tc-font font-bold">偷看</span>
+          <span id="peek-count" class="bg-amber-600 text-white text-[11px] px-1.5 py-0.2 rounded-full">2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: Theme Selector & Difficulty Selector -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- Themes -->
+      <div id="theme-bar" class="flex items-center gap-1.5 overflow-x-auto py-0.5 max-w-full">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Difficulty & Restart -->
+      <div class="flex items-center gap-1.5 ml-auto">
+        <div id="difficulty-bar" class="flex items-center bg-white/80 p-1 rounded-xl border border-slate-200 shadow-sm gap-1">
+          <!-- Populated by JS -->
+        </div>
+        <button onclick="startNewGame()" title="重新開始 Restart"
+          class="btn-3d px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs sm:text-sm flex items-center gap-1">
+          <span>🔄</span>
+          <span class="tc-font hidden sm:inline">重玩</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN GAME BOARD -->
+  <main class="flex-1 w-full max-w-5xl mx-auto flex flex-col items-center justify-center my-2 relative">
+    
+    <!-- Helper Legend Banner -->
+    <div class="flex items-center justify-center gap-4 mb-2 text-xs sm:text-sm font-bold text-slate-600 bg-white/75 px-4 py-1 rounded-full shadow-sm">
+      <span class="flex items-center gap-1.5">
+        <span class="w-3.5 h-3.5 rounded-sm bg-amber-400 inline-block border border-amber-600"></span>
+        <span>🖼️ 圖畫卡 (Picture)</span>
+      </span>
+      <span class="text-slate-400">+</span>
+      <span class="flex items-center gap-1.5">
+        <span class="w-3.5 h-3.5 rounded-sm bg-sky-400 inline-block border border-sky-600"></span>
+        <span>🀄 中文字卡 (Word)</span>
+      </span>
+    </div>
+
+    <!-- Responsive Card Grid -->
+    <div id="game-grid" class="w-full grid gap-2.5 sm:gap-3.5 md:gap-4 transition-all duration-300">
+      <!-- Cards injected dynamically -->
+    </div>
+
+    <!-- Live Speech Feedback Toast (Shows spoken word clearly) -->
+    <div id="speech-toast" class="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-5 py-2.5 rounded-full shadow-xl flex items-center gap-3 opacity-0 transition-opacity duration-200 z-40">
+      <span class="text-2xl" id="toast-emoji">🦁</span>
+      <div class="text-left">
+        <div class="tc-font font-black text-xl leading-none text-amber-300" id="toast-word">獅子</div>
+        <div class="text-xs text-slate-300" id="toast-sub">shī zi • Lion</div>
+      </div>
+      <span class="text-lg animate-pulse">🔊</span>
+    </div>
+  </main>
+
+  <!-- VICTORY MODAL -->
+  <div id="victory-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-400 transform transition-all scale-95" id="victory-card">
+      <div class="text-5xl sm:text-6xl mb-2 animate-bounce">🏆</div>
+      <h2 class="tc-font font-black text-3xl sm:text-4xl text-slate-800 mb-1">太棒了！全對啦！</h2>
+      <p class="text-slate-500 font-semibold text-sm sm:text-base mb-4">Awesome Job! You matched all pairs!</p>
+      
+      <!-- Star Rating -->
+      <div id="victory-stars" class="flex justify-center gap-2 text-4xl sm:text-5xl my-3">
+        <span>⭐</span><span>⭐</span><span>⭐</span>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="bg-amber-50 rounded-2xl p-3.5 mb-5 border-2 border-amber-200 flex justify-around">
+        <div>
+          <div class="text-xs font-bold text-amber-700">主題 Theme</div>
+          <div id="victory-theme" class="tc-font font-black text-lg text-slate-800">動物世界</div>
+        </div>
+        <div class="w-[1px] bg-amber-200"></div>
+        <div>
+          <div class="text-xs font-bold text-amber-700">總步數 Moves</div>
+          <div id="victory-moves" class="font-black text-lg text-slate-800">10 步</div>
+        </div>
+      </div>
+
+      <!-- Learned Words Review Strip -->
+      <div class="mb-6">
+        <div class="text-xs font-bold text-slate-400 mb-2">點擊複習生字 Tap to listen again:</div>
+        <div id="victory-words" class="flex flex-wrap justify-center gap-2">
+          <!-- Matched words pills -->
+        </div>
+      </div>
+
+      <!-- Play Again Button -->
+      <button onclick="closeVictoryAndRestart()"
+        class="btn-3d w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white tc-font font-black text-2xl shadow-lg border-b-4 border-emerald-700 flex items-center justify-center gap-2">
+        <span>🎮</span>
+        <span>再玩一次 (Play Again)</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. VOCABULARY DATA (Traditional Chinese tailored for a 6-year-old boy)
+     * ============================================================================
+     */
+    const THEMES = {
+      animals: {
+        id: 'animals',
+        nameTC: '動物世界',
+        nameEN: 'Animals',
+        icon: '🦁',
+        color: 'from-amber-400 to-orange-500',
+        items: [
+          { word: '獅子', pinyin: 'shī zi', en: 'Lion', emoji: '🦁' },
+          { word: '老虎', pinyin: 'lǎo hǔ', en: 'Tiger', emoji: '🐯' },
+          { word: '大象', pinyin: 'dà xiàng', en: 'Elephant', emoji: '🐘' },
+          { word: '恐龍', pinyin: 'kǒng lóng', en: 'Dinosaur', emoji: '🦖' },
+          { word: '猴子', pinyin: 'hóu zi', en: 'Monkey', emoji: '🐵' },
+          { word: '熊貓', pinyin: 'xióng māo', en: 'Panda', emoji: '🐼' },
+          { word: '鯊魚', pinyin: 'shā yú', en: 'Shark', emoji: '🦈' },
+          { word: '烏龜', pinyin: 'wū guī', en: 'Turtle', emoji: '🐢' }
+        ]
+      },
+      vehicles: {
+        id: 'vehicles',
+        nameTC: '交通工具',
+        nameEN: 'Vehicles',
+        icon: '🚀',
+        color: 'from-sky-400 to-blue-600',
+        items: [
+          { word: '汽車', pinyin: 'qì chē', en: 'Car', emoji: '🚗' },
+          { word: '火車', pinyin: 'huǒ chē', en: 'Train', emoji: '🚂' },
+          { word: '飛機', pinyin: 'fēi jī', en: 'Airplane', emoji: '✈️' },
+          { word: '火箭', pinyin: 'huǒ jiàn', en: 'Rocket', emoji: '🚀' },
+          { word: '消防車', pinyin: 'xiāo fáng chē', en: 'Fire Truck', emoji: '🚒' },
+          { word: '警車', pinyin: 'jǐng chē', en: 'Police Car', emoji: '🚓' },
+          { word: '輪船', pinyin: 'lún chuán', en: 'Ship', emoji: '🚢' },
+          { word: '單車', pinyin: 'dān chē', en: 'Bicycle', emoji: '🚲' }
+        ]
+      },
+      nature: {
+        id: 'nature',
+        nameTC: '太空與自然',
+        nameEN: 'Space & Nature',
+        icon: '🪐',
+        color: 'from-indigo-500 to-purple-600',
+        items: [
+          { word: '太陽', pinyin: 'tài yáng', en: 'Sun', emoji: '☀️' },
+          { word: '月亮', pinyin: 'yuè liàng', en: 'Moon', emoji: '🌙' },
+          { word: '星星', pinyin: 'xīng xīng', en: 'Star', emoji: '⭐' },
+          { word: '地球', pinyin: 'dì qiú', en: 'Earth', emoji: '🌍' },
+          { word: '火山', pinyin: 'huǒ shān', en: 'Volcano', emoji: '🌋' },
+          { word: '彩虹', pinyin: 'cǎi hóng', en: 'Rainbow', emoji: '🌈' },
+          { word: '閃電', pinyin: 'shǎn diàn', en: 'Lightning', emoji: '⚡' },
+          { word: '海洋', pinyin: 'hǎi yáng', en: 'Ocean', emoji: '🌊' }
+        ]
+      },
+      food: {
+        id: 'food',
+        nameTC: '美味食物',
+        nameEN: 'Yummy Food',
+        icon: '🍔',
+        color: 'from-rose-400 to-red-500',
+        items: [
+          { word: '蘋果', pinyin: 'píng guǒ', en: 'Apple', emoji: '🍎' },
+          { word: '香蕉', pinyin: 'xiāng jiāo', en: 'Banana', emoji: '🍌' },
+          { word: '西瓜', pinyin: 'xī guā', en: 'Watermelon', emoji: '🍉' },
+          { word: '草莓', pinyin: 'cǎo méi', en: 'Strawberry', emoji: '🍓' },
+          { word: '漢堡', pinyin: 'hàn bǎo', en: 'Hamburger', emoji: '🍔' },
+          { word: '雪糕', pinyin: 'xuě gāo', en: 'Ice Cream', emoji: '🍦' },
+          { word: '蛋糕', pinyin: 'dàn gāo', en: 'Cake', emoji: '🎂' },
+          { word: '牛奶', pinyin: 'niú nǎi', en: 'Milk', emoji: '🥛' }
+        ]
+      }
+    };
+
+    const DIFFICULTIES = [
+      { id: 'easy', labelTC: '簡單', labelEN: 'Easy', pairs: 3, gridClass: 'grid-cols-3 max-w-2xl' },
+      { id: 'normal', labelTC: '普通', labelEN: 'Normal', pairs: 6, gridClass: 'grid-cols-3 sm:grid-cols-4 max-w-4xl' },
+      { id: 'hard', labelTC: '挑戰', labelEN: 'Hard', pairs: 8, gridClass: 'grid-cols-4 max-w-4xl' }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. GAME STATE
+     * ============================================================================
+     */
+    let state = {
+      themeId: 'animals',
+      difficultyId: 'normal',
+      cards: [],
+      flippedIndices: [],
+      matchedPairIds: new Set(),
+      moves: 0,
+      isLocked: false,
+      isPeeking: false,
+      peeksLeft: 2,
+      sfxEnabled: true,
+      voiceEnabled: true,
+      showPinyin: false,
+      currentSessionItems: []
+    };
+
+    /**
+     * ============================================================================
+     * 3. WEB AUDIO API SOUND SYNTHESIZER (Zero external audio files needed)
+     * ============================================================================
+     */
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!state.sfxEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'flip') {
+          // Gentle bubbly pop
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(560, now + 0.09);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } else if (type === 'match') {
+          // Cheerful major triad arpeggio
+          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.07);
+            g.gain.setValueAtTime(0.2, now + idx * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.07 + 0.25);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.07);
+            o.stop(now + idx * 0.07 + 0.26);
+          });
+        } else if (type === 'mismatch') {
+          // Soft low boop
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(185, now + 0.22);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'victory') {
+          // Fanfare melody
+          const fanfare = [
+            { f: 523.25, t: 0, d: 0.14 },
+            { f: 659.25, t: 0.14, d: 0.14 },
+            { f: 783.99, t: 0.28, d: 0.14 },
+            { f: 1046.50, t: 0.44, d: 0.45 },
+            { f: 783.99, t: 0.65, d: 0.15 },
+            { f: 1046.50, t: 0.82, d: 0.55 }
+          ];
+          fanfare.forEach(n => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(n.f, now + n.t);
+            g.gain.setValueAtTime(0.22, now + n.t);
+            g.gain.exponentialRampToValueAtTime(0.01, now + n.t + n.d);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + n.t);
+            o.stop(now + n.t + n.d + 0.02);
+          });
+        }
+      } catch (e) {
+        console.warn('Audio error:', e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. CHINESE TEXT-TO-SPEECH (Web Speech API with zh-TW / zh-HK fallback)
+     * ============================================================================
+     */
+    let preferredChineseVoice = null;
+    let toastTimeout = null;
+
+    function loadChineseVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      // Prioritize Traditional Chinese (zh-TW, then zh-HK, then any zh)
+      preferredChineseVoice =
+        voices.find(v => v.lang === 'zh-TW') ||
+        voices.find(v => v.lang.toLowerCase().includes('zh-tw')) ||
+        voices.find(v => v.lang === 'zh-HK') ||
+        voices.find(v => v.lang.toLowerCase().startsWith('zh')) ||
+        null;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadChineseVoices();
+      window.speechSynthesis.onvoiceschanged = loadChineseVoices;
+    }
+
+    function speakWord(item, forceSpeak = false) {
+      // Show visual toast so child associates character + image + sound
+      showSpeechToast(item);
+
+      if (!state.voiceEnabled && !forceSpeak) return;
+      if (!('speechSynthesis' in window)) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(item.word);
+        if (preferredChineseVoice) {
+          utterance.voice = preferredChineseVoice;
+          utterance.lang = preferredChineseVoice.lang;
+        } else {
+          utterance.lang = 'zh-TW';
+        }
+        utterance.rate = 0.85; // Slightly slower & clearer for a 6-year-old
+        utterance.pitch = 1.08; // Friendly warm tone
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.warn('Speech synthesis error:', e);
+      }
+    }
+
+    function showSpeechToast(item) {
+      const toast = document.getElementById('speech-toast');
+      document.getElementById('toast-emoji').textContent = item.emoji;
+      document.getElementById('toast-word').textContent = item.word;
+      document.getElementById('toast-sub').textContent = `${item.pinyin} • ${item.en}`;
+
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    /**
+     * ============================================================================
+     * 5. UI CONTROLS & SETTINGS
+     * ============================================================================
+     */
+    function renderThemeButtons() {
+      const bar = document.getElementById('theme-bar');
+      bar.innerHTML = Object.values(THEMES).map(theme => {
+        const isActive = theme.id === state.themeId;
+        return `
+          <button onclick="selectTheme('${theme.id}')"
+            class="btn-3d px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap transition-all
+            ${isActive
+              ? `bg-gradient-to-r ${theme.color} text-white ring-2 ring-offset-1 ring-slate-800 scale-[1.02]`
+              : 'bg-white/90 text-slate-700 hover:bg-white border border-slate-200'}">
+            <span class="text-base sm:text-lg">${theme.icon}</span>
+            <span class="tc-font font-bold">${theme.nameTC}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderDifficultyButtons() {
+      const bar = document.getElementById('difficulty-bar');
+      bar.innerHTML = DIFFICULTIES.map(diff => {
+        const isActive = diff.id === state.difficultyId;
+        return `
+          <button onclick="selectDifficulty('${diff.id}')"
+            class="px-2.5 py-1 rounded-lg font-bold text-xs sm:text-sm transition-all
+            ${isActive
+              ? 'bg-sky-500 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'}">
+            <span class="tc-font">${diff.labelTC}</span>
+            <span class="hidden md:inline text-[11px] opacity-80">(${diff.pairs * 2})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTheme(themeId) {
+      state.themeId = themeId;
+      renderThemeButtons();
+      startNewGame();
+    }
+
+    function selectDifficulty(diffId) {
+      state.difficultyId = diffId;
+      renderDifficultyButtons();
+      startNewGame();
+    }
+
+    function toggleVoice() {
+      state.voiceEnabled = !state.voiceEnabled;
+      const btn = document.getElementById('btn-voice');
+      const icon = document.getElementById('icon-voice');
+      if (state.voiceEnabled) {
+        btn.className = 'btn-3d px-2.5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-emerald-700';
+        icon.textContent = '🗣️';
+      } else {
+        btn.className = 'btn-3d px-2.5 py-2 rounded-xl bg-slate-300 text-slate-600 font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-slate-400';
+        icon.textContent = '🔇';
+      }
+    }
+
+    function toggleSfx() {
+      state.sfxEnabled = !state.sfxEnabled;
+      const btn = document.getElementById('btn-sfx');
+      const icon = document.getElementById('icon-sfx');
+      if (state.sfxEnabled) {
+        btn.className = 'btn-3d px-2.5 py-2 rounded-xl bg-sky-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-sky-700';
+        icon.textContent = '🔊';
+        playSound('flip');
+      } else {
+        btn.className = 'btn-3d px-2.5 py-2 rounded-xl bg-slate-300 text-slate-600 font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-slate-400';
+        icon.textContent = '🔈';
+      }
+    }
+
+    function togglePinyin() {
+      state.showPinyin = !state.showPinyin;
+      const btn = document.getElementById('btn-pinyin');
+      if (state.showPinyin) {
+        btn.className = 'btn-3d px-2.5 py-2 rounded-xl bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-indigo-700';
+      } else {
+        btn.className = 'btn-3d px-2.5 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1 border-b-2 border-slate-400';
+      }
+      // Toggle visibility on existing cards
+      document.querySelectorAll('.pinyin-helper').forEach(el => {
+        el.classList.toggle('hidden', !state.showPinyin);
+      });
+    }
+
+    function triggerPeek() {
+      if (state.isPeeking || state.isLocked || state.peeksLeft <= 0) return;
+      if (state.matchedPairIds.size === state.currentSessionItems.length) return;
+
+      state.peeksLeft--;
+      updatePeekButton();
+      state.isPeeking = true;
+      state.isLocked = true;
+      playSound('flip');
+
+      // Flip all unmatched cards face-up temporarily
+      const cardEls = document.querySelectorAll('.card-container');
+      cardEls.forEach((el, idx) => {
+        if (!state.matchedPairIds.has(state.cards[idx].pairId)) {
+          el.classList.add('flipped');
+        }
+      });
+
+      setTimeout(() => {
+        cardEls.forEach((el, idx) => {
+          const isCurrentlyFlipped = state.flippedIndices.includes(idx);
+          const isMatched = state.matchedPairIds.has(state.cards[idx].pairId);
+          if (!isCurrentlyFlipped && !isMatched) {
+            el.classList.remove('flipped');
+          }
+        });
+        state.isPeeking = false;
+        state.isLocked = false;
+      }, 2000);
+    }
+
+    function updatePeekButton() {
+      const btn = document.getElementById('btn-peek');
+      const countEl = document.getElementById('peek-count');
+      countEl.textContent = state.peeksLeft;
+      if (state.peeksLeft <= 0) {
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. CORE GAME LOGIC & BOARD GENERATION
+     * ============================================================================
+     */
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startNewGame() {
+      stopConfetti();
+      const theme = THEMES[state.themeId];
+      const diff = DIFFICULTIES.find(d => d.id === state.difficultyId);
+
+      // Select random subset of vocabulary for chosen difficulty
+      const selectedItems = shuffleArray(theme.items).slice(0, diff.pairs);
+      state.currentSessionItems = selectedItems;
+
+      // Create pairs: 1 Image Card + 1 Traditional Chinese Word Card per item
+      const deck = [];
+      selectedItems.forEach((item, index) => {
+        const pairId = `pair-${index}`;
+        deck.push({
+          uid: `${pairId}-img`,
+          pairId,
+          type: 'image',
+          item
+        });
+        deck.push({
+          uid: `${pairId}-word`,
+          pairId,
+          type: 'word',
+          item
+        });
+      });
+
+      state.cards = shuffleArray(deck);
+      state.flippedIndices = [];
+      state.matchedPairIds = new Set();
+      state.moves = 0;
+      state.isLocked = false;
+      state.isPeeking = false;
+      state.peeksLeft = diff.id === 'hard' ? 3 : 2;
+
+      updateStatsUI();
+      updatePeekButton();
+      renderGrid(diff);
+    }
+
+    function updateStatsUI() {
+      const totalPairs = state.currentSessionItems.length;
+      document.getElementById('pairs-counter').textContent = `${state.matchedPairIds.size} / ${totalPairs}`;
+      document.getElementById('moves-counter').textContent = state.moves;
+    }
+
+    function renderGrid(diff) {
+      const grid = document.getElementById('game-grid');
+      grid.className = `w-full mx-auto grid gap-2.5 sm:gap-3.5 md:gap-4 ${diff.gridClass}`;
+
+      // Adjust card aspect/height nicely based on row count so it fits on tablet/desktop without scrolling
+      const cardHeightClass =
+        diff.id === 'easy'
+          ? 'h-36 sm:h-48 md:h-56'
+          : diff.id === 'normal'
+          ? 'h-28 sm:h-36 md:h-44'
+          : 'h-24 sm:h-32 md:h-36';
+
+      grid.innerHTML = state.cards.map((card, index) => {
+        const isImage = card.type === 'image';
+        const isThreeChars = card.item.word.length >= 3;
+
+        const frontContent = isImage
+          ? `
+            <!-- Top Badge -->
+            <span class="absolute top-2 left-2.5 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-800">
+              🖼️ 圖畫
+            </span>
+            <!-- Large Vibrant Illustration -->
+            <div class="emoji-art mt-2">${card.item.emoji}</div>
+            <!-- Optional Pinyin / English Helper -->
+            <div class="pinyin-helper ${state.showPinyin ? '' : 'hidden'} mt-1 text-xs sm:text-sm font-bold text-amber-800 bg-amber-100/90 px-2 py-0.5 rounded-lg">
+              ${card.item.en}
+            </div>
+          `
+          : `
+            <!-- Top Badge -->
+            <span class="absolute top-2 left-2.5 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-200/80 text-sky-800">
+              🀄 中文字
+            </span>
+            <!-- Replay Audio Mini Button -->
+            <button type="button" onclick="replayCardAudio(event, ${index})" title="再聽一次 Listen again"
+              class="absolute top-1.5 right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-sky-500 hover:bg-sky-400 active:scale-90 text-white flex items-center justify-center text-xs sm:text-sm shadow-sm transition">
+              🔊
+            </button>
+            <!-- Large Traditional Chinese Word -->
+            <div class="tc-font font-black text-slate-800 tc-word-text ${isThreeChars ? 'three-chars' : ''} mt-2">
+              ${card.item.word}
+            </div>
+            <!-- Optional Pinyin Helper -->
+            <div class="pinyin-helper ${state.showPinyin ? '' : 'hidden'} mt-1 text-xs sm:text-sm font-bold text-sky-700 bg-sky-100/90 px-2 py-0.5 rounded-lg">
+              ${card.item.pinyin}
+            </div>
+          `;
+
+        return `
+          <div id="card-${index}" onclick="handleCardClick(${index})"
+            class="card-container perspective-1000 w-full ${cardHeightClass}">
+            <div class="card-inner">
+              <!-- Card Back -->
+              <div class="card-face card-back">
+                <div class="card-back-pattern"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                  <span class="text-3xl sm:text-4xl md:text-5xl drop-shadow-md">🚀</span>
+                  <span class="mt-1 text-[10px] sm:text-xs font-bold tracking-widest text-sky-100 uppercase">★ 翻開 ★</span>
+                </div>
+              </div>
+              <!-- Card Front -->
+              <div class="card-face card-front ${isImage ? 'type-image' : 'type-word'} p-2 relative">
+                ${frontContent}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function replayCardAudio(event, index) {
+      event.stopPropagation(); // Prevent triggering card flip logic
+      const card = state.cards[index];
+      if (card) {
+        speakWord(card.item, true);
+      }
+    }
+
+    function handleCardClick(index) {
+      if (state.isLocked || state.isPeeking) return;
+      const card = state.cards[index];
+      if (!card) return;
+
+      // If card is already matched, let the child tap it to hear the Chinese word again!
+      if (state.matchedPairIds.has(card.pairId)) {
+        speakWord(card.item, true);
+        return;
+      }
+
+      // Ignore clicking the exact same face-up card twice
+      if (state.flippedIndices.includes(index)) {
+        speakWord(card.item, true);
+        return;
+      }
+
+      // Flip card face-up
+      playSound('flip');
+      const cardEl = document.getElementById(`card-${index}`);
+      cardEl.classList.add('flipped');
+      state.flippedIndices.push(index);
+
+      // Speak the Chinese word aloud immediately so the 6-year-old hears it!
+      speakWord(card.item);
+
+      // Check for pair when 2 cards are flipped
+      if (state.flippedIndices.length === 2) {
+        state.moves++;
+        updateStatsUI();
+        checkForMatch();
+      }
+    }
+
+    function checkForMatch() {
+      state.isLocked = true;
+      const [idx1, idx2] = state.flippedIndices;
+      const card1 = state.cards[idx1];
+      const card2 = state.cards[idx2];
+      const el1 = document.getElementById(`card-${idx1}`);
+      const el2 = document.getElementById(`card-${idx2}`);
+
+      if (card1.pairId === card2.pairId) {
+        // MATCH FOUND!
+        setTimeout(() => {
+          playSound('match');
+          state.matchedPairIds.add(card1.pairId);
+          el1.classList.add('matched', 'just-matched');
+          el2.classList.add('matched', 'just-matched');
+
+          // Reinforce spoken word clearly upon matching
+          speakWord(card1.item);
+          updateStatsUI();
+
+          state.flippedIndices = [];
+          state.isLocked = false;
+
+          // Check Victory Condition
+          if (state.matchedPairIds.size === state.currentSessionItems.length) {
+            setTimeout(handleVictory, 650);
+          }
+        }, 350);
+      } else {
+        // NOT A MATCH
+        setTimeout(() => {
+          playSound('mismatch');
+          el1.classList.add('mismatch');
+          el2.classList.add('mismatch');
+        }, 550);
+
+        setTimeout(() => {
+          el1.classList.remove('flipped', 'mismatch');
+          el2.classList.remove('flipped', 'mismatch');
+          state.flippedIndices = [];
+          state.isLocked = false;
+        }, 1250);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. VICTORY CELEBRATION & CONFETTI
+     * ============================================================================
+     */
+    function handleVictory() {
+      playSound('victory');
+      launchConfetti();
+
+      const totalPairs = state.currentSessionItems.length;
+      const theme = THEMES[state.themeId];
+
+      // Calculate 1 to 3 stars based on efficiency
+      let starsCount = 3;
+      if (state.moves > totalPairs * 2.6) starsCount = 1;
+      else if (state.moves > totalPairs * 1.8) starsCount = 2;
+
+      const starsHtml = [1, 2, 3]
+        .map(i => `<span class="${i <= starsCount ? 'opacity-100 scale-110' : 'opacity-25 grayscale'} transition-all">⭐</span>`)
+        .join('');
+
+      document.getElementById('victory-stars').innerHTML = starsHtml;
+      document.getElementById('victory-theme').textContent = `${theme.icon} ${theme.nameTC}`;
+      document.getElementById('victory-moves').textContent = `${state.moves} 步`;
+
+      // Interactive review pills for all words learned in this round
+      const wordsContainer = document.getElementById('victory-words');
+      wordsContainer.innerHTML = state.currentSessionItems.map(item => `
+        <button onclick='speakWord(${JSON.stringify(item)}, true)'
+          class="btn-3d bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-sm font-bold text-slate-800">
+          <span class="text-lg">${item.emoji}</span>
+          <span class="tc-font font-black">${item.word}</span>
+          <span class="text-xs text-sky-600">🔊</span>
+        </button>
+      `).join('');
+
+      const modal = document.getElementById('victory-modal');
+      const card = document.getElementById('victory-card');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => {
+        card.classList.remove('scale-95');
+        card.classList.add('scale-100');
+      }, 20);
+    }
+
+    function closeVictoryAndRestart() {
+      const modal = document.getElementById('victory-modal');
+      const card = document.getElementById('victory-card');
+      card.classList.remove('scale-100');
+      card.classList.add('scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        startNewGame();
+      }, 150);
+    }
+
+    // Lightweight Canvas Confetti
+    let confettiAnimId = null;
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3.5 + 2.5,
+        vx: (Math.random() - 0.5) * 2.5,
+        angle: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 8
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.angle += p.spin;
+          if (p.y > canvas.height) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+
+    // Initialize Game on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderThemeButtons();
+      renderDifficultyButtons();
+      startNewGame();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Word Safari | Prep & Year 1 Trilingual Word Search</title>
+  <!-- Tailwind CSS for responsive layout & clean styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (playful, high-legibility kids font) & Noto Sans TC (Traditional Chinese) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-sky: #e0f2fe;
+      --bg-cream: #fefce8;
+      --primary: #3b82f6;
+      --accent: #f59e0b;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #dcfce7 100%);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    .tc-font {
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+    }
+
+    /* Playful 3D Tactile Buttons */
+    .btn-bubbly {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+    }
+    .btn-bubbly:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    /* Word Search Grid Tile Styling */
+    .grid-board {
+      touch-action: none; /* Prevent scrolling while dragging on grid */
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 12px 28px -6px rgba(14, 116, 144, 0.18), 0 0 0 4px #bae6fd;
+    }
+
+    .letter-tile {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      border-radius: 14px;
+      background-color: #f8fafc;
+      border: 2px solid #e2e8f0;
+      color: #1e293b;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      position: relative;
+    }
+
+    .letter-tile:hover {
+      background-color: #f1f5f9;
+    }
+
+    .letter-tile.selecting {
+      background-color: #fde047 !important;
+      border-color: #eab308 !important;
+      color: #713f12 !important;
+      transform: scale(1.08);
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
+    }
+
+    .letter-tile.found {
+      color: #ffffff;
+      border-color: transparent;
+      animation: popTile 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .letter-tile.hint-flash {
+      animation: hintPulse 0.9s ease-in-out 3;
+      border-color: #f59e0b !important;
+      background-color: #fef08a !important;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    @keyframes popTile {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.18) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseSpeaker {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .speaking-active {
+      animation: pulseSpeaker 0.7s infinite ease-in-out;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.5);
+    }
+
+    /* Confetti Overlay Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-5">
+
+  <!-- Full-Screen Celebration Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Header Bar -->
+  <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-md px-4 py-3 rounded-3xl shadow-md border-2 border-sky-200 mb-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-sm text-white">
+        🌟
+      </div>
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-sky-900 leading-tight">Word Safari</h1>
+        <p class="text-xs sm:text-sm font-medium text-sky-600">Prep & Year 1 English • 繁體中文</p>
+      </div>
+    </div>
+
+    <!-- Star Score & Controls -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Stars Earned Counter -->
+      <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl">
+        <span class="text-xl">⭐</span>
+        <span id="star-count" class="text-lg font-bold text-amber-800">0</span>
+      </div>
+
+      <!-- New Puzzle Button -->
+      <button id="btn-new-game" class="btn-bubbly bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3.5 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
+        <span>🔄</span>
+        <span>New</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Difficulty / Category Filter Bar -->
+  <section class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+    <div class="flex flex-wrap items-center gap-1.5" id="category-pills">
+      <button data-cat="ALL" class="cat-pill btn-bubbly px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-sky-500 text-white border-2 border-sky-600">
+        🌈 All Words
+      </button>
+      <button data-cat="CVC" class="cat-pill btn-bubbly px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200">
+        🔤 CVC (Prep)
+      </button>
+      <button data-cat="ANIMALS" class="cat-pill btn-bubbly px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200">
+        🦁 Animals
+      </button>
+      <button data-cat="YEAR1" class="cat-pill btn-bubbly px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200">
+        🚀 Year 1 Blends
+      </button>
+      <button data-cat="SIGHT" class="cat-pill btn-bubbly px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200">
+        ✨ Sight Words
+      </button>
+    </div>
+
+    <!-- Diagonal Toggle -->
+    <label class="flex items-center gap-2 bg-white/90 px-3 py-1.5 rounded-2xl border-2 border-sky-200 cursor-pointer text-xs sm:text-sm font-bold text-slate-700">
+      <input type="checkbox" id="toggle-diagonal" checked class="w-4 h-4 accent-sky-500 rounded" />
+      <span>↗️ Diagonal</span>
+    </label>
+  </section>
+
+  <!-- Main Game Play Area -->
+  <main class="w-full max-w-4xl flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4 sm:gap-6 my-auto">
+
+    <!-- Left/Top: Interactive Letter Matrix -->
+    <div class="w-full max-w-[430px] sm:max-w-[470px] flex flex-col items-center">
+      <!-- Live Drag Preview Banner -->
+      <div class="h-10 mb-2 flex items-center justify-center">
+        <div id="drag-preview" class="hidden px-4 py-1 rounded-full bg-amber-300 border-2 border-amber-500 text-amber-950 font-bold text-lg tracking-widest shadow-sm">
+          CAT
+        </div>
+        <div id="helper-hint" class="text-sm sm:text-base font-semibold text-sky-800 bg-white/80 px-4 py-1 rounded-full border border-sky-200">
+          👆 Drag across letters to find a word!
+        </div>
+      </div>
+
+      <!-- The Grid -->
+      <div id="word-grid" class="grid-board w-full"></div>
+    </div>
+
+    <!-- Right/Bottom: Target Word Cards Checklist -->
+    <div class="w-full max-w-[430px] lg:w-80 bg-white/95 backdrop-blur-md rounded-3xl p-4 shadow-lg border-4 border-amber-200 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b-2 border-amber-100 pb-2">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+          <span>🔍</span> Find These Words
+        </h2>
+        <span id="progress-badge" class="bg-sky-100 text-sky-800 font-bold text-xs sm:text-sm px-2.5 py-1 rounded-full">
+          0 / 5
+        </span>
+      </div>
+
+      <!-- Word Cards List -->
+      <div id="word-list" class="grid grid-cols-2 lg:grid-cols-1 gap-2.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Hint Button -->
+      <button id="btn-hint" class="btn-bubbly mt-1 w-full bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-bold py-2.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2">
+        <span>💡</span> Need a Hint?
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-4xl text-center text-xs text-slate-500 mt-4 pb-1">
+    Tap any found word card to replay English, Cantonese (廣東話) & Mandarin (國語)!
+  </footer>
+
+  <!-- =====================================================================
+       LEARNING & CELEBRATION MODAL (Triggered when a word is found)
+  ====================================================================== -->
+  <div id="learning-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-white w-full max-w-lg rounded-[32px] border-4 border-amber-300 shadow-2xl overflow-hidden transform transition-all scale-100 p-5 sm:p-6 flex flex-col items-center text-center relative">
+      
+      <!-- Top Celebration Ribbon -->
+      <div class="bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-white font-bold px-5 py-1.5 rounded-full text-sm sm:text-base shadow-sm mb-3">
+        🎉 Awesome Job! You Found It! 🎉
+      </div>
+
+      <!-- Step 1: English Word -->
+      <div class="w-full bg-sky-50 border-2 border-sky-200 rounded-3xl p-4 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600">1. English Word</span>
+          <button id="btn-replay-en" class="btn-bubbly bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+            <span>🔊</span> English
+          </button>
+        </div>
+
+        <div id="modal-english-word" class="text-4xl sm:text-5xl font-black text-sky-950 tracking-wider my-1">
+          CAT
+        </div>
+      </div>
+
+      <!-- Step 2: Picture Representation + Traditional Chinese + Cantonese & Mandarin -->
+      <div class="w-full bg-amber-50 border-2 border-amber-200 rounded-3xl p-3 sm:p-4 mb-4 flex flex-col items-center">
+        <span id="modal-step2-label" class="text-xs font-bold uppercase tracking-wider text-amber-700 self-start mb-1">2. Picture & Traditional Chinese</span>
+        
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full my-1">
+          <!-- Large Picture Representation (Shown when emoji exists) -->
+          <div id="modal-picture" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white border-2 border-amber-200 shadow-inner flex items-center justify-center text-6xl sm:text-7xl animate-float">
+            🐱
+          </div>
+
+          <!-- Example Sentence Box (Shown when word has no picture) -->
+          <div id="modal-sentence-box" class="hidden w-full sm:w-48 rounded-2xl bg-white border-2 border-amber-200 p-2.5 text-center sm:text-left shadow-inner">
+            <div class="flex items-center justify-between gap-1 mb-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Example</span>
+              <button id="btn-replay-sentence" class="btn-bubbly bg-amber-400 hover:bg-amber-500 text-amber-950 text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1">
+                <span>🔊</span> Read
+              </button>
+            </div>
+            <div id="modal-en-sentence" class="text-sm font-bold text-slate-800 leading-snug mb-1">I can jump high!</div>
+            <div id="modal-tc-sentence" class="tc-font text-xs font-medium text-slate-500 leading-snug">我可以跳得很高！</div>
+          </div>
+
+          <!-- Traditional Chinese & Audio Controls -->
+          <div class="flex flex-col items-center sm:items-start">
+            <div id="modal-tc-word" class="tc-font text-4xl sm:text-5xl font-black text-slate-900 mb-1">
+              貓
+            </div>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs font-bold text-slate-500 mb-2.5">
+              <span id="modal-jyutping" class="bg-white px-2 py-0.5 rounded-lg border border-slate-200">粵: maau1</span>
+              <span id="modal-pinyin" class="bg-white px-2 py-0.5 rounded-lg border border-slate-200">普: māo</span>
+            </div>
+
+            <!-- Replay Language Buttons -->
+            <div class="flex items-center gap-2">
+              <button id="btn-replay-yue" class="btn-bubbly bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                <span>🔊</span> 廣東話 Cantonese
+              </button>
+              <button id="btn-replay-cmn" class="btn-bubbly bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                <span>🔊</span> 國語 Mandarin
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Continue Button (Locked until read-aloud sequence completes) -->
+      <button id="btn-modal-continue" class="btn-bubbly w-full bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none text-white font-bold text-lg sm:text-xl py-3 rounded-2xl shadow-md transition-colors">
+        Keep Playing! ⭐
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PUZZLE COMPLETE CELEBRATION MODAL
+  ====================================================================== -->
+  <div id="victory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md rounded-[32px] border-4 border-emerald-400 shadow-2xl p-6 text-center flex flex-col items-center">
+      <div class="text-6xl sm:text-7xl mb-2 animate-bounce">🏆</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-emerald-700 mb-1">Puzzle Complete!</h2>
+      <p class="text-slate-600 font-medium mb-4">You found every single word! Super star reader!</p>
+      
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-6 py-3 mb-5 flex items-center gap-3">
+        <span class="text-3xl">⭐⭐⭐</span>
+        <div class="text-left">
+          <div class="text-xs font-bold text-amber-700 uppercase">Total Stars</div>
+          <div id="victory-stars" class="text-2xl font-black text-amber-900">5</div>
+        </div>
+      </div>
+
+      <button id="btn-play-again" class="btn-bubbly w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-xl py-3.5 rounded-2xl">
+        Play Next Puzzle! 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC (Word Bank, Generator, Bilingual TTS, Web Audio, Canvas)
+  ====================================================================== -->
+  <script>
+    /**
+     * 1. CURATED PREP & YEAR 1 BILINGUAL WORD BANK
+     */
+    const WORD_BANK = [
+      // --- CVC Short Vowels (Prep Level) ---
+      { word: "CAT", cat: "CVC", tc: "貓", jyutping: "maau1", pinyin: "māo", emoji: "🐱" },
+      { word: "DOG", cat: "CVC", tc: "狗", jyutping: "gau2", pinyin: "gǒu", emoji: "🐶" },
+      { word: "SUN", cat: "CVC", tc: "太陽", jyutping: "taai3 joeng4", pinyin: "tài yáng", emoji: "☀️" },
+      { word: "PIG", cat: "CVC", tc: "豬", jyutping: "zyu1", pinyin: "zhū", emoji: "🐷" },
+      { word: "HAT", cat: "CVC", tc: "帽子", jyutping: "mou6 zi2", pinyin: "mào zi", emoji: "🎩" },
+      { word: "BUS", cat: "CVC", tc: "巴士", jyutping: "baa1 si2", pinyin: "bā shì", emoji: "🚌" },
+      { word: "BED", cat: "CVC", tc: "床", jyutping: "cong4", pinyin: "chuáng", emoji: "🛏️" },
+      { word: "CUP", cat: "CVC", tc: "杯子", jyutping: "bui1 zi2", pinyin: "bēi zi", emoji: "🥤" },
+      { word: "HEN", cat: "CVC", tc: "母雞", jyutping: "mou5 gai1", pinyin: "mǔ jī", emoji: "🐔" },
+      { word: "FOX", cat: "CVC", tc: "狐狸", jyutping: "wu4 lei2", pinyin: "hú li", emoji: "🦊" },
+      { word: "BUG", cat: "CVC", tc: "蟲子", jyutping: "cung4 zi2", pinyin: "chóng zi", emoji: "🐞" },
+      { word: "JAM", cat: "CVC", tc: "果醬", jyutping: "gwo2 zoeng3", pinyin: "guǒ jiàng", emoji: "🍓" },
+      { word: "NET", cat: "CVC", tc: "網", jyutping: "mong5", pinyin: "wǎng", emoji: "🥅" },
+      { word: "BOX", cat: "CVC", tc: "盒子", jyutping: "hap2 zi2", pinyin: "hé zi", emoji: "📦" },
+      { word: "MAP", cat: "CVC", tc: "地圖", jyutping: "dei6 tou4", pinyin: "dì tú", emoji: "🗺️" },
+      { word: "PAN", cat: "CVC", tc: "平底鍋", jyutping: "ping4 dai2 wo1", pinyin: "píng dǐ guō", emoji: "🍳" },
+      { word: "VAN", cat: "CVC", tc: "客貨車", jyutping: "haak3 fo3 ce1", pinyin: "kè huò chē", emoji: "🚐" },
+      { word: "PEN", cat: "CVC", tc: "原子筆", jyutping: "jyun4 zi2 bat1", pinyin: "yuán zǐ bǐ", emoji: "🖊️" },
+      { word: "POT", cat: "CVC", tc: "鍋子", jyutping: "wo1 zi2", pinyin: "guō zi", emoji: "🍲" },
+      { word: "MUG", cat: "CVC", tc: "馬克杯", jyutping: "maa5 hak1 bui1", pinyin: "mǎ kè bēi", emoji: "☕" },
+
+      // --- Animals (Prep & Year 1) ---
+      { word: "FISH", cat: "ANIMALS", tc: "魚", jyutping: "jyu2", pinyin: "yú", emoji: "🐠" },
+      { word: "FROG", cat: "ANIMALS", tc: "青蛙", jyutping: "cing1 waa1", pinyin: "qīng wā", emoji: "🐸" },
+      { word: "BIRD", cat: "ANIMALS", tc: "小鳥", jyutping: "siu2 niu5", pinyin: "xiǎo niǎo", emoji: "🐦" },
+      { word: "DUCK", cat: "ANIMALS", tc: "鴨子", jyutping: "aap3 zi2", pinyin: "yā zi", emoji: "🦆" },
+      { word: "BEAR", cat: "ANIMALS", tc: "熊", jyutping: "hung4", pinyin: "xióng", emoji: "🐻" },
+      { word: "LION", cat: "ANIMALS", tc: "獅子", jyutping: "si1 zi2", pinyin: "shī zi", emoji: "🦁" },
+      { word: "COW", cat: "ANIMALS", tc: "牛", jyutping: "ngau4", pinyin: "niú", emoji: "🐮" },
+      { word: "BEE", cat: "ANIMALS", tc: "蜜蜂", jyutping: "mat6 fung1", pinyin: "mì fēng", emoji: "🐝" },
+      { word: "OWL", cat: "ANIMALS", tc: "貓頭鷹", jyutping: "maau1 tau4 jing1", pinyin: "māo tóu yīng", emoji: "🦉" },
+      { word: "CRAB", cat: "ANIMALS", tc: "螃蟹", jyutping: "pong4 haai5", pinyin: "páng xiè", emoji: "🦀" },
+      { word: "WHALE", cat: "ANIMALS", tc: "鯨魚", jyutping: "king4 jyu4", pinyin: "jīng yú", emoji: "🐳" },
+      { word: "SHEEP", cat: "ANIMALS", tc: "綿羊", jyutping: "min4 joeng4", pinyin: "mián yáng", emoji: "🐑" },
+      { word: "HORSE", cat: "ANIMALS", tc: "馬", jyutping: "maa5", pinyin: "mǎ", emoji: "🐴" },
+      { word: "TIGER", cat: "ANIMALS", tc: "老虎", jyutping: "lou5 fu2", pinyin: "lǎo hǔ", emoji: "🐯" },
+      { word: "SNAKE", cat: "ANIMALS", tc: "蛇", jyutping: "se4", pinyin: "shé", emoji: "🐍" },
+      { word: "PANDA", cat: "ANIMALS", tc: "熊貓", jyutping: "hung4 maau1", pinyin: "xióng māo", emoji: "🐼" },
+      { word: "RABBIT", cat: "ANIMALS", tc: "兔子", jyutping: "tou3 zi2", pinyin: "tù zi", emoji: "🐰" },
+
+      // --- Year 1 Blends, Digraphs & Everyday Words ---
+      { word: "STAR", cat: "YEAR1", tc: "星星", jyutping: "sing1 sing1", pinyin: "xīng xing", emoji: "⭐" },
+      { word: "TREE", cat: "YEAR1", tc: "樹", jyutping: "syu6", pinyin: "shù", emoji: "🌳" },
+      { word: "MOON", cat: "YEAR1", tc: "月亮", jyutping: "jyut6 loeng6", pinyin: "yuè liang", emoji: "🌙" },
+      { word: "CAKE", cat: "YEAR1", tc: "蛋糕", jyutping: "daan6 gou1", pinyin: "dàn gāo", emoji: "🎂" },
+      { word: "BOAT", cat: "YEAR1", tc: "船", jyutping: "syun4", pinyin: "chuán", emoji: "⛵" },
+      { word: "SHIP", cat: "YEAR1", tc: "輪船", jyutping: "leon4 syun4", pinyin: "lún chuán", emoji: "🚢" },
+      { word: "RAIN", cat: "YEAR1", tc: "下雨", jyutping: "haa6 jyu5", pinyin: "xià yǔ", emoji: "🌧️" },
+      { word: "BOOK", cat: "YEAR1", tc: "書本", jyutping: "syu1 bun2", pinyin: "shū běn", emoji: "📖" },
+      { word: "MILK", cat: "YEAR1", tc: "牛奶", jyutping: "ngau4 naai5", pinyin: "niú nǎi", emoji: "🥛" },
+      { word: "APPLE", cat: "YEAR1", tc: "蘋果", jyutping: "ping4 gwo2", pinyin: "píng guǒ", emoji: "🍎" },
+      { word: "TRAIN", cat: "YEAR1", tc: "火車", jyutping: "fo2 ce1", pinyin: "huǒ chē", emoji: "🚂" },
+      { word: "CLOUD", cat: "YEAR1", tc: "白雲", jyutping: "baak6 wan4", pinyin: "bái yún", emoji: "☁️" },
+      { word: "HEART", cat: "YEAR1", tc: "愛心", jyutping: "oi3 sam1", pinyin: "ài xīn", emoji: "❤️" },
+      { word: "DRUM", cat: "YEAR1", tc: "鼓", jyutping: "gu2", pinyin: "gǔ", emoji: "🥁" },
+      { word: "KING", cat: "YEAR1", tc: "國王", jyutping: "gwok3 wong4", pinyin: "guó wáng", emoji: "👑" },
+      { word: "FROG", cat: "YEAR1", tc: "青蛙", jyutping: "cing1 waa1", pinyin: "qīng wā", emoji: "🐸" },
+      { word: "SNOW", cat: "YEAR1", tc: "雪花", jyutping: "syut3 faa1", pinyin: "xuě huā", emoji: "❄️" },
+      { word: "LEAF", cat: "YEAR1", tc: "樹葉", jyutping: "syu6 jip6", pinyin: "shù yè", emoji: "🍃" },
+      { word: "BALL", cat: "YEAR1", tc: "球", jyutping: "kau4", pinyin: "qiú", emoji: "⚽" },
+      { word: "FROG", cat: "YEAR1", tc: "青蛙", jyutping: "cing1 waa1", pinyin: "qīng wā", emoji: "🐸" },
+      { word: "FROG", cat: "YEAR1", tc: "青蛙", jyutping: "cing1 waa1", pinyin: "qīng wā", emoji: "🐸" },
+
+      // --- Prep & Year 1 High-Frequency Sight Words (No picture required; uses example sentences) ---
+      { word: "LOOK", cat: "SIGHT", tc: "看", jyutping: "hon3", pinyin: "kàn", enSentence: "Look at the big star!", tcSentence: "看那顆大星星！" },
+      { word: "PLAY", cat: "SIGHT", tc: "玩耍", jyutping: "waan2 saa2", pinyin: "wán shuǎ", enSentence: "Let's play together!", tcSentence: "我們一起玩吧！" },
+      { word: "JUMP", cat: "SIGHT", tc: "跳", jyutping: "tiu3", pinyin: "tiào", enSentence: "I can jump up high!", tcSentence: "我可以跳得很高！" },
+      { word: "COME", cat: "SIGHT", tc: "來", jyutping: "loi4", pinyin: "lái", enSentence: "Please come here!", tcSentence: "請過來這裡！" },
+      { word: "GOOD", cat: "SIGHT", tc: "好", jyutping: "hou2", pinyin: "hǎo", enSentence: "You did a good job!", tcSentence: "你做得很好！" },
+      { word: "HELP", cat: "SIGHT", tc: "幫忙", jyutping: "bong1 mong4", pinyin: "bāng máng", enSentence: "Can you help me?", tcSentence: "你可以幫我嗎？" },
+      { word: "BIG", cat: "SIGHT", tc: "大", jyutping: "daai6", pinyin: "dà", enSentence: "That is a big dog.", tcSentence: "那是一隻大狗。" },
+      { word: "LITTLE", cat: "SIGHT", tc: "小", jyutping: "siu2", pinyin: "xiǎo", enSentence: "A little bird sings.", tcSentence: "一隻小鳥在唱歌。" },
+      { word: "FAST", cat: "SIGHT", tc: "快", jyutping: "faai3", pinyin: "kuài", enSentence: "The train goes fast!", tcSentence: "火車跑得很快！" },
+      { word: "HAPPY", cat: "SIGHT", tc: "快樂", jyutping: "faai3 lok6", pinyin: "kuài lè", enSentence: "I feel very happy!", tcSentence: "我覺得很快樂！" },
+      { word: "LIKE", cat: "SIGHT", tc: "喜歡", jyutping: "hei2 fun1", pinyin: "xǐ huan", enSentence: "I like red apples.", tcSentence: "我喜歡紅蘋果。" },
+      { word: "SAID", cat: "SIGHT", tc: "說", jyutping: "syut3", pinyin: "shuō", enSentence: "Mum said hello!", tcSentence: "媽媽說你好！" },
+      { word: "WITH", cat: "SIGHT", tc: "和", jyutping: "wo4", pinyin: "hé", enSentence: "I walk with my dad.", tcSentence: "我和爸爸一起走。" },
+      { word: "HAVE", cat: "SIGHT", tc: "有", jyutping: "jau5", pinyin: "yǒu", enSentence: "I have a new book.", tcSentence: "我有一本新書。" },
+      { word: "THEY", cat: "SIGHT", tc: "他們", jyutping: "taa1 mun4", pinyin: "tā men", enSentence: "They are running fast.", tcSentence: "他們跑得很快。" },
+      { word: "WENT", cat: "SIGHT", tc: "去了", jyutping: "heoi3 liu5", pinyin: "qù le", enSentence: "We went to the park.", tcSentence: "我們去了公園。" },
+      { word: "STOP", cat: "SIGHT", tc: "停", jyutping: "ting4", pinyin: "tíng", enSentence: "Stop at the red light!", tcSentence: "紅燈時請停下來！" }
+    ];
+
+    // Distinct bright tile colors for each found word
+    const FOUND_COLORS = [
+      "#10b981", // Emerald
+      "#3b82f6", // Blue
+      "#f59e0b", // Amber
+      "#ec4899", // Pink
+      "#8b5cf6", // Violet
+      "#06b6d4"  // Cyan
+    ];
+
+    /**
+     * 2. APPLICATION STATE & DOM REFERENCES
+     */
+    const state = {
+      category: "ALL",
+      allowDiagonal: true,
+      gridSize: 7,
+      grid: [],
+      targetWords: [],
+      foundWords: new Set(),
+      stars: 0,
+      isDragging: false,
+      dragStart: null,
+      dragCurrent: null,
+      selectedCells: [],
+      activeModalWord: null,
+      speechSequenceId: 0,
+      isAutoSequenceRunning: false
+    };
+
+    const gridEl = document.getElementById("word-grid");
+    const wordListEl = document.getElementById("word-list");
+    const progressBadgeEl = document.getElementById("progress-badge");
+    const starCountEl = document.getElementById("star-count");
+    const dragPreviewEl = document.getElementById("drag-preview");
+    const helperHintEl = document.getElementById("helper-hint");
+
+    /**
+     * 3. WEB AUDIO SOUND EFFECTS (Zero external audio files needed)
+     */
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTilePopSound(stepIndex = 0) {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const notes = [330, 392, 440, 523.25, 587.33, 659.25];
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(notes[stepIndex % notes.length], ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.13);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function playCelebrationFanfare() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const chordNotes = [523.25, 659.25, 783.99, 1046.50]; // C5 - E5 - G5 - C6
+        chordNotes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const startTime = ctx.currentTime + idx * 0.09;
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.linearRampToValueAtTime(0.18, startTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.46);
+        });
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    /**
+     * 4. MULTILINGUAL SPEECH ENGINE (English, Cantonese & Mandarin)
+     */
+    let cachedVoices = [];
+    function loadVoices() {
+      if ("speechSynthesis" in window) {
+        cachedVoices = window.speechSynthesis.getVoices();
+      }
+    }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickBestVoice(langCode) {
+      if (!cachedVoices.length) loadVoices();
+      const lower = langCode.toLowerCase();
+
+      if (lower === "yue" || lower === "zh-hk") {
+        return (
+          cachedVoices.find(v => v.lang.toLowerCase() === "zh-hk") ||
+          cachedVoices.find(v => v.lang.toLowerCase().includes("yue")) ||
+          cachedVoices.find(v => v.name.toLowerCase().includes("cantonese")) ||
+          cachedVoices.find(v => v.name.toLowerCase().includes("sin-ji")) ||
+          cachedVoices.find(v => v.lang.toLowerCase().startsWith("zh"))
+        );
+      }
+
+      if (lower === "cmn" || lower === "zh-tw" || lower === "zh-cn") {
+        return (
+          cachedVoices.find(v => v.lang.toLowerCase() === "zh-tw") ||
+          cachedVoices.find(v => v.lang.toLowerCase() === "zh-cn") ||
+          cachedVoices.find(v => v.name.toLowerCase().includes("mandarin")) ||
+          cachedVoices.find(v => v.name.toLowerCase().includes("ting-ting")) ||
+          cachedVoices.find(v => v.lang.toLowerCase().startsWith("zh"))
+        );
+      }
+
+      // English
+      return (
+        cachedVoices.find(v => v.lang.toLowerCase() === "en-au") ||
+        cachedVoices.find(v => v.lang.toLowerCase() === "en-gb") ||
+        cachedVoices.find(v => v.lang.toLowerCase() === "en-us") ||
+        cachedVoices.find(v => v.lang.toLowerCase().startsWith("en"))
+      );
+    }
+
+    function speakText(text, langMode, rate = 0.9) {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) {
+          setTimeout(resolve, 600);
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          const voice = pickBestVoice(langMode);
+
+          if (langMode === "yue") {
+            utter.lang = "zh-HK";
+          } else if (langMode === "cmn") {
+            utter.lang = "zh-TW";
+          } else {
+            utter.lang = "en-AU";
+          }
+
+          if (voice) {
+            utter.voice = voice;
+          }
+          utter.rate = rate;
+          utter.pitch = 1.05;
+
+          let finished = false;
+          const done = () => {
+            if (!finished) {
+              finished = true;
+              resolve();
+            }
+          };
+
+          utter.onend = done;
+          utter.onerror = done;
+          // Fallback timeout in case browser speech hangs
+          setTimeout(done, 3200);
+
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          resolve();
+        }
+      });
+    }
+
+    function waitMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function setContinueButtonLocked(locked, statusText = "Keep Playing! ⭐") {
+      const btnContinue = document.getElementById("btn-modal-continue");
+      btnContinue.disabled = locked;
+      btnContinue.textContent = statusText;
+    }
+
+    function highlightButton(btnId, active) {
+      const el = document.getElementById(btnId);
+      if (!el) return;
+      if (active) {
+        el.classList.add("speaking-active");
+      } else {
+        el.classList.remove("speaking-active");
+      }
+    }
+
+    /**
+     * Full Automated Sequence:
+     * 1. English word
+     * 2. Cantonese (廣東話)
+     * 3. Mandarin (國語)
+     * Locks the Keep Playing button until all 3 finish speaking.
+     */
+    async function playFullLearningSequence(wordObj, lockContinue = true) {
+      const seqId = ++state.speechSequenceId;
+      state.isAutoSequenceRunning = lockContinue;
+
+      if (lockContinue) {
+        setContinueButtonLocked(true, "🎧 Listening to English...");
+      }
+
+      // 1. English Word
+      highlightButton("btn-replay-en", true);
+      await speakText(wordObj.word.toLowerCase(), "en", 0.85);
+      highlightButton("btn-replay-en", false);
+      if (seqId !== state.speechSequenceId) return;
+
+      // 1b. English Example Sentence (if present)
+      if (wordObj.enSentence) {
+        await waitMs(350);
+        if (seqId !== state.speechSequenceId) return;
+        if (lockContinue) {
+          setContinueButtonLocked(true, "🎧 Listening to Example...");
+        }
+        highlightButton("btn-replay-sentence", true);
+        await speakText(wordObj.enSentence, "en", 0.88);
+        highlightButton("btn-replay-sentence", false);
+        if (seqId !== state.speechSequenceId) return;
+      }
+
+      await waitMs(400);
+      if (seqId !== state.speechSequenceId) return;
+
+      // 2. Cantonese (word + optional example sentence)
+      if (lockContinue) {
+        setContinueButtonLocked(true, "🎧 Listening to 廣東話...");
+      }
+      highlightButton("btn-replay-yue", true);
+      await speakText(wordObj.tc, "yue", 0.82);
+      if (seqId !== state.speechSequenceId) return;
+      if (wordObj.tcSentence) {
+        await waitMs(300);
+        if (seqId !== state.speechSequenceId) return;
+        highlightButton("btn-replay-sentence", true);
+        await speakText(wordObj.tcSentence, "yue", 0.85);
+        highlightButton("btn-replay-sentence", false);
+      }
+      highlightButton("btn-replay-yue", false);
+      if (seqId !== state.speechSequenceId) return;
+
+      await waitMs(400);
+      if (seqId !== state.speechSequenceId) return;
+
+      // 3. Mandarin (word + optional example sentence)
+      if (lockContinue) {
+        setContinueButtonLocked(true, "🎧 Listening to 國語...");
+      }
+      highlightButton("btn-replay-cmn", true);
+      await speakText(wordObj.tc, "cmn", 0.82);
+      if (seqId !== state.speechSequenceId) return;
+      if (wordObj.tcSentence) {
+        await waitMs(300);
+        if (seqId !== state.speechSequenceId) return;
+        highlightButton("btn-replay-sentence", true);
+        await speakText(wordObj.tcSentence, "cmn", 0.85);
+        highlightButton("btn-replay-sentence", false);
+      }
+      highlightButton("btn-replay-cmn", false);
+      if (seqId !== state.speechSequenceId) return;
+
+      // Unlock Continue button once complete
+      state.isAutoSequenceRunning = false;
+      setContinueButtonLocked(false, "Keep Playing! ⭐");
+    }
+
+    /**
+     * 5. DYNAMIC WORD SEARCH MATRIX GENERATOR
+     */
+    function generatePuzzle() {
+      state.foundWords.clear();
+      state.isDragging = false;
+      state.dragStart = null;
+      state.dragCurrent = null;
+      state.selectedCells = [];
+
+      // Choose grid size & word count based on Prep vs Year 1
+      const isPrepCVC = state.category === "CVC";
+      const size = isPrepCVC ? 6 : 7;
+      const targetCount = isPrepCVC ? 4 : 5;
+      state.gridSize = size;
+
+      // Filter candidate words
+      let pool = WORD_BANK.filter(item => {
+        if (state.category === "ALL") return true;
+        return item.cat === state.category;
+      });
+
+      // Shuffle pool
+      pool = [...pool].sort(() => Math.random() - 0.5);
+
+      // Initialize empty matrix
+      const grid = Array.from({ length: size }, () => Array(size).fill(null));
+      const placedWords = [];
+
+      // Child-friendly directions (Left-to-Right, Top-to-Bottom, and optional Diagonal down-right)
+      const directions = [
+        { dr: 0, dc: 1 }, // Horizontal →
+        { dr: 1, dc: 0 }  // Vertical ↓
+      ];
+      if (state.allowDiagonal) {
+        directions.push({ dr: 1, dc: 1 }); // Diagonal ↘
+      }
+
+      for (const candidate of pool) {
+        if (placedWords.length >= targetCount) break;
+        const word = candidate.word;
+        if (word.length > size) continue;
+
+        // Try random positions & directions
+        const attempts = [];
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            for (const dir of directions) {
+              attempts.push({ r, c, dir });
+            }
+          }
+        }
+        attempts.sort(() => Math.random() - 0.5);
+
+        for (const { r, c, dir } of attempts) {
+          const endR = r + dir.dr * (word.length - 1);
+          const endC = c + dir.dc * (word.length - 1);
+          if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
+
+          // Check compatibility with existing letters
+          let canPlace = true;
+          const coords = [];
+          for (let i = 0; i < word.length; i++) {
+            const nr = r + dir.dr * i;
+            const nc = c + dir.dc * i;
+            const existing = grid[nr][nc];
+            if (existing !== null && existing !== word[i]) {
+              canPlace = false;
+              break;
+            }
+            coords.push({ r: nr, c: nc });
+          }
+
+          if (canPlace) {
+            coords.forEach((pt, idx) => {
+              grid[pt.r][pt.c] = word[idx];
+            });
+            placedWords.push({
+              ...candidate,
+              coords,
+              color: FOUND_COLORS[placedWords.length % FOUND_COLORS.length]
+            });
+            break;
+          }
+        }
+      }
+
+      // Fill remaining cells with kid-friendly high-frequency letters
+      const fillerLetters = "ABCDEGHILMNOPRSTUWY";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c] === null) {
+            grid[r][c] = fillerLetters[Math.floor(Math.random() * fillerLetters.length)];
+          }
+        }
+      }
+
+      state.grid = grid;
+      state.targetWords = placedWords;
+
+      renderGrid();
+      renderWordList();
+      updateProgress();
+    }
+
+    /**
+     * 6. RENDER GRID & TARGET WORD CHECKLIST
+     */
+    function renderGrid() {
+      const size = state.gridSize;
+      gridEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+      gridEl.innerHTML = "";
+
+      const fontSizeClass = size === 6 ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl";
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const tile = document.createElement("div");
+          tile.className = `letter-tile ${fontSizeClass}`;
+          tile.dataset.r = r;
+          tile.dataset.c = c;
+          tile.textContent = state.grid[r][c];
+          gridEl.appendChild(tile);
+        }
+      }
+      refreshFoundTileStyles();
+    }
+
+    function refreshFoundTileStyles() {
+      const tiles = gridEl.querySelectorAll(".letter-tile");
+      tiles.forEach(tile => {
+        const r = Number(tile.dataset.r);
+        const c = Number(tile.dataset.c);
+        let foundColor = null;
+
+        for (const item of state.targetWords) {
+          if (state.foundWords.has(item.word)) {
+            if (item.coords.some(pt => pt.r === r && pt.c === c)) {
+              foundColor = item.color;
+              break;
+            }
+          }
+        }
+
+        if (foundColor) {
+          tile.classList.add("found");
+          tile.style.backgroundColor = foundColor;
+        } else {
+          tile.classList.remove("found");
+          tile.style.backgroundColor = "";
+        }
+      });
+    }
+
+    function renderWordList() {
+      wordListEl.innerHTML = "";
+      state.targetWords.forEach(item => {
+        const isFound = state.foundWords.has(item.word);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = isFound
+          ? "btn-bubbly flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 text-left transition-all text-white shadow-sm"
+          : "flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-800 text-left transition-all cursor-default";
+
+        if (isFound) {
+          card.style.backgroundColor = item.color;
+          card.style.borderColor = item.color;
+          card.title = "Tap to hear English, Cantonese & Mandarin again!";
+          card.addEventListener("click", () => {
+            openLearningModal(item, false);
+          });
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">${isFound ? (item.emoji || "💬") : "❓"}</span>
+            <div>
+              <div class="font-bold text-base sm:text-lg tracking-wider leading-tight">${item.word}</div>
+              <div class="text-xs font-medium ${isFound ? "text-white/90 tc-font" : "text-slate-400"}">
+                ${isFound ? `${item.tc} • Tap to hear` : `${item.word.length} letters`}
+              </div>
+            </div>
+          </div>
+          <span class="text-lg font-bold">${isFound ? "✅" : ""}</span>
+        `;
+        wordListEl.appendChild(card);
+      });
+    }
+
+    function updateProgress() {
+      progressBadgeEl.textContent = `${state.foundWords.size} / ${state.targetWords.length}`;
+      starCountEl.textContent = state.stars;
+    }
+
+    /**
+     * 7. TOUCH & MOUSE DRAG SELECTION HANDLERS
+     */
+    function getCellFromPoint(clientX, clientY) {
+      const target = document.elementFromPoint(clientX, clientY);
+      if (!target) return null;
+      const tile = target.closest(".letter-tile");
+      if (!tile || !gridEl.contains(tile)) return null;
+      return {
+        r: Number(tile.dataset.r),
+        c: Number(tile.dataset.c)
+      };
+    }
+
+    function computeLineCells(start, end) {
+      if (!start || !end) return [];
+      const dr = end.r - start.r;
+      const dc = end.c - start.c;
+
+      if (dr === 0 && dc === 0) return [start];
+
+      const absR = Math.abs(dr);
+      const absC = Math.abs(dc);
+
+      // Snap to straight horizontal, vertical, or 45-degree diagonal lines
+      let stepR = 0;
+      let stepC = 0;
+      let steps = 0;
+
+      if (dr === 0) {
+        stepC = dc > 0 ? 1 : -1;
+        steps = absC;
+      } else if (dc === 0) {
+        stepR = dr > 0 ? 1 : -1;
+        steps = absR;
+      } else if (absR === absC) {
+        stepR = dr > 0 ? 1 : -1;
+        stepC = dc > 0 ? 1 : -1;
+        steps = absR;
+      } else {
+        // Snap gently to closest cardinal axis for little fingers
+        if (absC > absR) {
+          stepC = dc > 0 ? 1 : -1;
+          steps = absC;
+        } else {
+          stepR = dr > 0 ? 1 : -1;
+          steps = absR;
+        }
+      }
+
+      const cells = [];
+      for (let i = 0; i <= steps; i++) {
+        const nr = start.r + stepR * i;
+        const nc = start.c + stepC * i;
+        if (nr >= 0 && nr < state.gridSize && nc >= 0 && nc < state.gridSize) {
+          cells.push({ r: nr, c: nc });
+        }
+      }
+      return cells;
+    }
+
+    function updateSelectionVisuals() {
+      const tiles = gridEl.querySelectorAll(".letter-tile");
+      tiles.forEach(t => t.classList.remove("selecting"));
+
+      state.selectedCells.forEach(({ r, c }) => {
+        const tile = gridEl.querySelector(`.letter-tile[data-r="${r}"][data-c="${c}"]`);
+        if (tile) tile.classList.add("selecting");
+      });
+
+      if (state.selectedCells.length > 0) {
+        const currentWord = state.selectedCells.map(({ r, c }) => state.grid[r][c]).join("");
+        dragPreviewEl.textContent = currentWord;
+        dragPreviewEl.classList.remove("hidden");
+        helperHintEl.classList.add("hidden");
+      } else {
+        dragPreviewEl.classList.add("hidden");
+        helperHintEl.classList.remove("hidden");
+      }
+    }
+
+    function handleDragStart(clientX, clientY) {
+      getAudioContext(); // Unlock audio on first touch
+      const cell = getCellFromPoint(clientX, clientY);
+      if (!cell) return;
+
+      state.isDragging = true;
+      state.dragStart = cell;
+      state.dragCurrent = cell;
+      state.selectedCells = [cell];
+      playTilePopSound(0);
+      updateSelectionVisuals();
+    }
+
+    function handleDragMove(clientX, clientY) {
+      if (!state.isDragging) return;
+      const cell = getCellFromPoint(clientX, clientY);
+      if (!cell) return;
+
+      if (!state.dragCurrent || cell.r !== state.dragCurrent.r || cell.c !== state.dragCurrent.c) {
+        state.dragCurrent = cell;
+        const newCells = computeLineCells(state.dragStart, cell);
+        if (newCells.length !== state.selectedCells.length) {
+          playTilePopSound(newCells.length - 1);
+        }
+        state.selectedCells = newCells;
+        updateSelectionVisuals();
+      }
+    }
+
+    function handleDragEnd() {
+      if (!state.isDragging) return;
+      state.isDragging = false;
+
+      const selectedWord = state.selectedCells.map(({ r, c }) => state.grid[r][c]).join("");
+      const reversedWord = selectedWord.split("").reverse().join("");
+
+      const matched = state.targetWords.find(item => {
+        if (state.foundWords.has(item.word)) return false;
+        return item.word === selectedWord || item.word === reversedWord;
+      });
+
+      state.selectedCells = [];
+      updateSelectionVisuals();
+
+      if (matched) {
+        onWordFound(matched);
+      }
+    }
+
+    // Pointer Events on Grid
+    gridEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      handleDragStart(e.clientX, e.clientY);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (state.isDragging) {
+        e.preventDefault();
+        handleDragMove(e.clientX, e.clientY);
+      }
+    });
+    window.addEventListener("pointerup", () => {
+      if (state.isDragging) handleDragEnd();
+    });
+    window.addEventListener("pointercancel", () => {
+      if (state.isDragging) handleDragEnd();
+    });
+
+    /**
+     * 8. WORD DISCOVERY, LEARNING MODAL & CELEBRATION EFFECTS
+     */
+    function onWordFound(wordObj) {
+      state.foundWords.add(wordObj.word);
+      state.stars += 1;
+
+      refreshFoundTileStyles();
+      renderWordList();
+      updateProgress();
+
+      // Celebration audio & confetti burst
+      playCelebrationFanfare();
+      launchConfetti(90);
+
+      // Open modal and play mandatory English -> Cantonese -> Mandarin sequence
+      openLearningModal(wordObj, true);
+    }
+
+    function openLearningModal(wordObj, isNewDiscovery = true) {
+      state.activeModalWord = wordObj;
+
+      document.getElementById("modal-english-word").textContent = wordObj.word;
+      document.getElementById("modal-tc-word").textContent = wordObj.tc;
+      document.getElementById("modal-jyutping").textContent = `粵: ${wordObj.jyutping}`;
+      document.getElementById("modal-pinyin").textContent = `普: ${wordObj.pinyin}`;
+
+      const pictureEl = document.getElementById("modal-picture");
+      const sentenceBoxEl = document.getElementById("modal-sentence-box");
+      const step2LabelEl = document.getElementById("modal-step2-label");
+
+      if (wordObj.emoji) {
+        step2LabelEl.textContent = "2. Picture & Traditional Chinese";
+        pictureEl.textContent = wordObj.emoji;
+        pictureEl.classList.remove("hidden");
+        pictureEl.classList.add("flex");
+        sentenceBoxEl.classList.add("hidden");
+      } else {
+        step2LabelEl.textContent = "2. Meaning & Example";
+        pictureEl.classList.add("hidden");
+        pictureEl.classList.remove("flex");
+        sentenceBoxEl.classList.remove("hidden");
+        document.getElementById("modal-en-sentence").textContent = wordObj.enSentence || "";
+        document.getElementById("modal-tc-sentence").textContent = wordObj.tcSentence || "";
+      }
+
+      const modal = document.getElementById("learning-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      playFullLearningSequence(wordObj, isNewDiscovery);
+    }
+
+    function closeLearningModal() {
+      if (state.isAutoSequenceRunning) return;
+      state.speechSequenceId++;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      const modal = document.getElementById("learning-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+
+      // Check if all words in the puzzle are now found
+      if (state.foundWords.size === state.targetWords.length) {
+        setTimeout(() => {
+          document.getElementById("victory-stars").textContent = state.stars;
+          const victoryModal = document.getElementById("victory-modal");
+          victoryModal.classList.remove("hidden");
+          victoryModal.classList.add("flex");
+          playCelebrationFanfare();
+          launchConfetti(140);
+        }, 250);
+      }
+    }
+
+    /**
+     * 9. CONFETTI PARTICLE ENGINE (HTML5 Canvas)
+     */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function launchConfetti(count = 80) {
+      const colors = ["#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#8b5cf6", "#ef4444"];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+          y: confettiCanvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -6 - Math.random() * 10,
+          size: 7 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 100 + Math.random() * 40
+        });
+      }
+      if (!confettiAnimId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // Gravity
+        p.rotation += p.vRot;
+        p.life -= 1;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        confettiCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /**
+     * 10. UI BUTTON & FILTER LISTENERS
+     */
+    document.getElementById("btn-new-game").addEventListener("click", () => {
+      getAudioContext();
+      generatePuzzle();
+    });
+
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      const victoryModal = document.getElementById("victory-modal");
+      victoryModal.classList.add("hidden");
+      victoryModal.classList.remove("flex");
+      generatePuzzle();
+    });
+
+    document.getElementById("btn-modal-continue").addEventListener("click", closeLearningModal);
+
+    // Individual Language Replay Buttons (Enabled once initial auto read-aloud finishes)
+    document.getElementById("btn-replay-en").addEventListener("click", async () => {
+      if (state.isAutoSequenceRunning || !state.activeModalWord) return;
+      highlightButton("btn-replay-en", true);
+      await speakText(state.activeModalWord.word.toLowerCase(), "en", 0.85);
+      highlightButton("btn-replay-en", false);
+    });
+
+    document.getElementById("btn-replay-yue").addEventListener("click", async () => {
+      if (state.isAutoSequenceRunning || !state.activeModalWord) return;
+      highlightButton("btn-replay-yue", true);
+      await speakText(state.activeModalWord.tc, "yue", 0.82);
+      highlightButton("btn-replay-yue", false);
+    });
+
+    document.getElementById("btn-replay-cmn").addEventListener("click", async () => {
+      if (state.isAutoSequenceRunning || !state.activeModalWord) return;
+      highlightButton("btn-replay-cmn", true);
+      await speakText(state.activeModalWord.tc, "cmn", 0.82);
+      highlightButton("btn-replay-cmn", false);
+    });
+
+    document.getElementById("btn-replay-sentence").addEventListener("click", async () => {
+      if (state.isAutoSequenceRunning || !state.activeModalWord || !state.activeModalWord.enSentence) return;
+      highlightButton("btn-replay-sentence", true);
+      await speakText(state.activeModalWord.enSentence, "en", 0.88);
+      if (state.activeModalWord.tcSentence) {
+        await waitMs(300);
+        await speakText(state.activeModalWord.tcSentence, "yue", 0.85);
+        await waitMs(300);
+        await speakText(state.activeModalWord.tcSentence, "cmn", 0.85);
+      }
+      highlightButton("btn-replay-sentence", false);
+    });
+
+    // Hint Button: Flashes the first letter of an unfound word
+    document.getElementById("btn-hint").addEventListener("click", () => {
+      getAudioContext();
+      const unfound = state.targetWords.find(item => !state.foundWords.has(item.word));
+      if (!unfound) return;
+      const firstCoord = unfound.coords[0];
+      const tile = gridEl.querySelector(`.letter-tile[data-r="${firstCoord.r}"][data-c="${firstCoord.c}"]`);
+      if (tile) {
+        tile.classList.remove("hint-flash");
+        void tile.offsetWidth; // Force reflow
+        tile.classList.add("hint-flash");
+        playTilePopSound(3);
+      }
+    });
+
+    // Category Filter Pills
+    document.querySelectorAll(".cat-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.category = btn.dataset.cat;
+        document.querySelectorAll(".cat-pill").forEach(p => {
+          p.className = "cat-pill btn-bubbly px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200";
+        });
+        btn.className = "cat-pill btn-bubbly px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-sky-500 text-white border-2 border-sky-600";
+        generatePuzzle();
+      });
+    });
+
+    // Diagonal Toggle
+    document.getElementById("toggle-diagonal").addEventListener("change", (e) => {
+      state.allowDiagonal = e.target.checked;
+      generatePuzzle();
+    });
+
+    // Start Initial Game on Window Load
+    window.addEventListener("load", () => {
+      generatePuzzle();
+    });
+  </script>
+</body>
+</html>
